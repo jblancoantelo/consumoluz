@@ -6,6 +6,8 @@ Todo se ejecuta en el navegador: los Excel no se suben a ningún servidor y los 
 
 Consulta el [CHANGELOG.md](CHANGELOG.md) para ver la evolución del proyecto.
 
+**En línea:** https://jblancoantelo.github.io/consumoluz/ — se puede instalar como aplicación; los datos siguen guardándose solo en tu navegador.
+
 ## Funcionalidad
 
 - **Importación** de `.xlsx` sueltos o de un `.zip` con varios ficheros.
