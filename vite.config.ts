@@ -3,7 +3,11 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// En local la app se sirve en la raíz. En GitHub Pages, en /consumoluz/.
+const base = process.env.VITE_BASE ?? '/'
+
 export default defineConfig({
+  base,
   plugins: [
     react(),
     tailwindcss(),
@@ -17,7 +21,10 @@ export default defineConfig({
         theme_color: '#0b1120',
         background_color: '#0b1120',
         display: 'standalone',
-        start_url: '/',
+        lang: 'es',
+        // Rutas relativas al propio manifest, así funciona en cualquier base.
+        start_url: './',
+        scope: './',
         icons: [
           { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
@@ -26,7 +33,7 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
-        navigateFallback: '/index.html',
+        navigateFallback: 'index.html',
       },
       devOptions: {
         enabled: false,

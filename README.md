@@ -4,6 +4,8 @@ Aplicación web local-first (PWA) para importar los exports de consumo eléctric
 
 Todo se ejecuta en el navegador: los Excel no se suben a ningún servidor y los datos se guardan en IndexedDB.
 
+Consulta el [CHANGELOG.md](CHANGELOG.md) para ver la evolución del proyecto.
+
 ## Funcionalidad
 
 - **Importación** de `.xlsx` sueltos o de un `.zip` con varios ficheros.
