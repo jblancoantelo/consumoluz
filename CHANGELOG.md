@@ -2,10 +2,10 @@
 
 Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas por fecha, de la más reciente a la más antigua.
 
-## [2026-12-03]
+## [2026-12-03] — Primera versión
 
 ### Añadido
-- Aplicación local-first completa para importar y analizar los exports de consumo eléctrico de UFD.
+- Aplicación local-first para importar y analizar los exports de consumo eléctrico de UFD.
 - Importación de ficheros `.xlsx` sueltos o de un `.zip` con varios ficheros, con detección del tipo (día, semana, mes o rango horario) **por el contenido**; el nombre del fichero solo se usa como comprobación secundaria y se avisa si no coincide con las fechas.
 - Normalización de coma decimal, `"Sin dato"`, días, semanas y meses parciales y varios CUPS en un mismo conjunto de datos.
 - Deduplicación por hash de fichero y por hash de contenido, que detecta los ficheros de mes repetidos y los días con el mismo contenido pero distinto nombre.
@@ -19,31 +19,17 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 - Copia de seguridad completa en JSON validada con Zod, con restauración en modo **fusionar** o **reemplazar**, y exportación de la tabla diaria a CSV con `;` y coma decimal.
 - Persistencia en IndexedDB con Dexie para importaciones y observaciones; ajustes, reglas y silencios en `localStorage` mediante Zustand.
 - PWA instalable con precache del shell, actualización automática y manifiesto en español.
-- Scripts de apoyo `scripts/verify-exports.ts` (verificación de solo lectura contra los exports reales) y `scripts/probe-excel.mjs` (volcado de las primeras filas de un Excel).
+- Lectura de Excel con `read-excel-file`, sin dependencias con vulnerabilidades altas conocidas.
+- Carga diferida de las diez vistas con `React.lazy` y `Suspense`; ECharts se agrupa en un chunk compartido y el principal ronda los 146 kB gzip.
+- Base de Vite configurable con `VITE_BASE` (`/` en local y `/consumoluz/` en GitHub Pages), manifiesto con `start_url` y `scope` relativos e iconos del HTML con rutas relativas.
+- Despliegue automático en GitHub Pages con `.github/workflows/deploy-pages.yml` en cada push a `main`.
 - Lanzador `abrir-app.cmd` para compilar si hace falta y abrir la app en el navegador con doble clic.
-- Despliegue automático en GitHub Pages con `.github/workflows/deploy-pages.yml`, compilando con `VITE_BASE=/consumoluz/`.
-- Pruebas con Vitest para el parser y la analítica (15 pruebas) y `README.md` con funcionalidad, puesta en marcha, estructura, privacidad y notas sobre los exports de UFD.
-- `CHANGELOG.md` con el historial de cambios.
-
-### Cambiado
-- La base de Vite es configurable con `VITE_BASE`: `/` en local y `/consumoluz/` en GitHub Pages.
-- El manifiesto PWA usa `start_url` y `scope` relativos, de modo que funciona en cualquier base, y declara `lang: "es"`.
-- Las rutas de los iconos de `index.html` pasan a ser relativas para que funcionen igual en local y en Pages.
-- Las diez vistas se cargan de forma diferida con `React.lazy` y `Suspense`; ECharts queda en un chunk compartido y el chunk principal baja a unos 146 kB gzip.
-- Se sustituye `xlsx` por `read-excel-file` para eliminar las vulnerabilidades de severidad alta de la auditoría.
-- La comparativa por periodo usa una sola escala: las barras suman los días comparables y la línea discontinua muestra el totalizado de todo el periodo, sin ejes duplicados.
-- Los textos de la interfaz usan singular y plural correctos (`1 día` / `25 días`, `1 fichero importado` / `11 ficheros importados`).
-
-### Corregido
-- La diferencia del resumen se calcula solo sobre días comparables, igual que en la vista de comparativa.
-- La tarjeta de la gráfica de **Real vs totalizado** ya no anida otra tarjeta con cabecera vacía.
-- Se elimina la etiqueta sin formatear del pico en el perfil horario.
-- La leyenda del perfil horario muestra los colores reales de media, mínimo y máximo.
-- La caja de herramientas de las gráficas ya no se superpone a las etiquetas del eje.
-- El silenciado de un aviso respeta las horas de silenciado configuradas en su regla.
-- Los tests usan un CUPS ficticio en lugar del identificador real de suministro.
+- Scripts de apoyo `scripts/verify-exports.ts` (verificación de solo lectura contra los exports reales) y `scripts/probe-excel.mjs` (volcado de las primeras filas de un Excel).
+- Pruebas con Vitest para el parser y la analítica (15 pruebas).
+- `README.md` con funcionalidad, puesta en marcha, estructura, privacidad y notas sobre los exports de UFD, y `CHANGELOG.md` con el historial de cambios.
+- Textos de la interfaz con singular y plural correctos (`1 día` / `25 días`, `1 fichero importado` / `11 ficheros importados`).
 
 ## [2026-11-28]
 
 ### Añadido
-- Commit inicial del proyecto con la licencia y el `README.md`.
+- Commit inicial del proyecto con la licencia y un `README.md` mínimo.
