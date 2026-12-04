@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { buildDayBuckets, buildPeriodSummaries, estimateCost, toleranceFor } from './index'
+import {
+  buildDayBuckets,
+  buildPeriodSummaries,
+  estimateCost,
+  filterObservations,
+  toleranceFor,
+} from './index'
 import type { AppSettings, ImportRecord, Observation } from '../../types'
 
 const SETTINGS: AppSettings = {
@@ -39,8 +45,13 @@ function importRecord(id: string, kind: ImportRecord['kind'], complete = true): 
   }
 }
 
-function hourly(importId: string, date: string, hour: number, kwh: number): Observation {
-  const cups = 'ES0022000000000001AB'
+function hourly(
+  importId: string,
+  date: string,
+  hour: number,
+  kwh: number,
+  cups = 'ES0022000000000001AB',
+): Observation {
   return {
     id: `${importId}-${date}-${hour}`,
     importId,
@@ -64,8 +75,8 @@ function daily(
   kwh: number,
   sourceType: Observation['sourceType'],
   method: Observation['method'] = 'estimated',
+  cups = 'ES0022000000000001AB',
 ): Observation {
-  const cups = 'ES0022000000000001AB'
   return {
     id: `${importId}-${date}`,
     importId,
@@ -83,8 +94,13 @@ function daily(
   }
 }
 
-function dayWithHours(importId: string, date: string, total = 10): Observation[] {
-  return Array.from({ length: 24 }, (_, index) => hourly(importId, date, index + 1, total / 24))
+function dayWithHours(
+  importId: string,
+  date: string,
+  total = 10,
+  cups = 'ES0022000000000001AB',
+): Observation[] {
+  return Array.from({ length: 24 }, (_, index) => hourly(importId, date, index + 1, total / 24, cups))
 }
 
 describe('buildDayBuckets', () => {
@@ -133,6 +149,36 @@ describe('buildDayBuckets', () => {
     expect(buckets[0].real).toBeNull()
     expect(buckets[0].totalized?.kwh).toBeCloseTo(9.5)
     expect(buckets[0].status).toBe('no-real')
+  })
+
+  it('no mezcla suministros cuando se filtra por CUPS', () => {
+    const cupsA = 'ES0022000000000001AB'
+    const cupsB = 'ES0022000000000002CD'
+    const imports = [importRecord('dayA', 'day'), importRecord('dayB', 'day')]
+    const observations = [
+      ...dayWithHours('dayA', '2026-11-17', 10, cupsA),
+      ...dayWithHours('dayB', '2026-11-17', 5, cupsB),
+    ]
+
+    const soloA = buildDayBuckets(
+      filterObservations(observations, { cups: cupsA }),
+      imports,
+      SETTINGS,
+    ).buckets
+    const soloB = buildDayBuckets(
+      filterObservations(observations, { cups: cupsB }),
+      imports,
+      SETTINGS,
+    ).buckets
+    const todos = buildDayBuckets(observations, imports, SETTINGS).buckets
+
+    expect(soloA).toHaveLength(1)
+    expect(soloA[0].cups).toBe(cupsA)
+    expect(soloA[0].real?.kwh).toBeCloseTo(10)
+    expect(soloB).toHaveLength(1)
+    expect(soloB[0].cups).toBe(cupsB)
+    expect(soloB[0].real?.kwh).toBeCloseTo(5)
+    expect(todos[0].real?.kwh).toBeCloseTo(15)
   })
 })
 

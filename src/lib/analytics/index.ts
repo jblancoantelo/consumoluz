@@ -19,6 +19,29 @@ const SOURCE_PRIORITY: Record<SourceType, number> = { month: 3, week: 2, day: 1 
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
+export interface ObservationFilter {
+  cups?: string
+  from?: string
+  to?: string
+}
+
+/**
+ * Filtra las observaciones antes de consolidarlas en días. Es importante hacerlo
+ * aquí y no después: si se mezclan varios CUPS en un mismo día, el día quedaría
+ * atribuido a un solo CUPS y la suma incluiría los demás.
+ */
+export function filterObservations(
+  observations: Observation[],
+  filter: ObservationFilter,
+): Observation[] {
+  return observations.filter((observation) => {
+    if (filter.cups && observation.cups !== filter.cups) return false
+    if (filter.from && observation.date < filter.from) return false
+    if (filter.to && observation.date > filter.to) return false
+    return true
+  })
+}
+
 function sum(values: number[]): number {
   return values.reduce((acc, value) => acc + value, 0)
 }

@@ -1,7 +1,12 @@
 import { useMemo } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../db/db'
-import { buildDayBuckets, buildPeriodSummaries, getCoverage } from '../lib/analytics'
+import {
+  buildDayBuckets,
+  buildPeriodSummaries,
+  filterObservations,
+  getCoverage,
+} from '../lib/analytics'
 import { useAppStore } from '../store/useAppStore'
 import type { DayBucket, ImportRecord, Observation, PeriodSummary } from '../types'
 
@@ -27,28 +32,22 @@ export function useData(): DataResult {
   const safeImports = imports ?? []
   const safeObservations = observations ?? []
 
-  const { buckets: allBuckets, hourly: allHourly } = useMemo(
-    () => buildDayBuckets(safeObservations, safeImports, settings),
-    [safeObservations, safeImports, settings],
+  // Filtramos las observaciones ANTES de consolidar los días: así cada día se
+  // calcula solo con el CUPS y el rango elegidos, sin mezclar suministros.
+  const filteredObservations = useMemo(
+    () => filterObservations(safeObservations, filters),
+    [safeObservations, filters],
   )
 
-  const buckets = useMemo(() => {
-    return allBuckets.filter((bucket) => {
-      if (filters.cups && bucket.cups !== filters.cups) return false
-      if (filters.from && bucket.date < filters.from) return false
-      if (filters.to && bucket.date > filters.to) return false
-      return true
-    })
-  }, [allBuckets, filters.cups, filters.from, filters.to])
+  const { buckets, hourly } = useMemo(
+    () => buildDayBuckets(filteredObservations, safeImports, settings),
+    [filteredObservations, safeImports, settings],
+  )
 
-  const hourly = useMemo(() => {
-    return allHourly.filter((observation) => {
-      if (filters.cups && observation.cups !== filters.cups) return false
-      if (filters.from && observation.date < filters.from) return false
-      if (filters.to && observation.date > filters.to) return false
-      return true
-    })
-  }, [allHourly, filters.cups, filters.from, filters.to])
+  const allBuckets = useMemo(
+    () => buildDayBuckets(safeObservations, safeImports, settings).buckets,
+    [safeObservations, safeImports, settings],
+  )
 
   const periodsMonth = useMemo(
     () => buildPeriodSummaries(buckets, 'month', settings),

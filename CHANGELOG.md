@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas por fecha, de la más reciente a la más antigua.
 
+## [2026-12-04]
+
+### Corregido
+- El filtro por CUPS se aplica ahora a las observaciones antes de consolidar los días. Antes, si había varios suministros, un día podía quedar atribuido a un CUPS e incluir el consumo de los demás; ahora cada CUPS se analiza por separado y la opción **Todos** sigue sumando el conjunto.
+
 ## [2026-12-03] — Primera versión
 
 ### Añadido
