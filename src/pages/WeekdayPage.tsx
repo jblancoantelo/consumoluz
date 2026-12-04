@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
+
 import { useMemo } from 'react'
 import { CalendarDays, CalendarRange, Sun, TrendingDown, TrendingUp } from 'lucide-react'
 import { getDay, parseISO } from 'date-fns'
@@ -11,6 +14,7 @@ import {
   chartTheme,
   formatKwh,
   formatPct,
+  kwhTooltipFormatter,
   tooltipCommon,
   useIsDark,
 } from '../lib/charts'
@@ -83,7 +87,7 @@ export function WeekdayPage() {
       tooltip: {
         trigger: 'axis' as const,
         ...tooltipCommon(theme),
-        valueFormatter: (value: unknown) => `${Number(value).toFixed(2)} kWh`,
+        valueFormatter: kwhTooltipFormatter,
       },
       grid: { left: 8, right: 14, top: 24, bottom: 30, containLabel: true },
       xAxis: {

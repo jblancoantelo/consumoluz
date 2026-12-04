@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
+
 import { useMemo, useState } from 'react'
 import { AlertTriangle, CheckCircle2, GitCompareArrows, Layers, Ruler } from 'lucide-react'
 import { ChartCard } from '../components/ChartCard'
@@ -5,7 +8,7 @@ import { ComparisonTable } from '../components/ComparisonTable'
 import { Badge, Button, Card, CardHeader, EmptyState, StatCard, Tabs } from '../components/ui'
 import { useData } from '../hooks/useData'
 import { formatKwh, formatPct, shortDate, useIsDark } from '../lib/charts'
-import { CHART_COLORS, axisCommon, chartTheme, legendCommon, tooltipCommon, zoomCommon } from '../lib/charts'
+import { CHART_COLORS, axisCommon, chartTheme, kwhTooltipFormatter, legendCommon, tooltipCommon, zoomCommon } from '../lib/charts'
 import { statusLabel } from '../lib/analytics'
 import { useAppStore } from '../store/useAppStore'
 import type { DayStatus, PeriodSummary } from '../types'
@@ -65,7 +68,7 @@ export function ComparisonPage() {
       tooltip: {
         trigger: 'axis' as const,
         ...tooltipCommon(theme),
-        valueFormatter: (value: unknown) => `${Number(value).toFixed(2)} kWh`,
+        valueFormatter: kwhTooltipFormatter,
       },
       legend: {
         ...legendCommon(theme),

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
+
 import { useMemo } from 'react'
 import { Clock3, Flame, Moon, Timer } from 'lucide-react'
 import { ChartCard } from '../components/ChartCard'
@@ -10,6 +13,7 @@ import {
   chartTheme,
   formatKwh,
   formatPct,
+  kwhTooltipFormatter,
   legendCommon,
   shortDate,
   tooltipCommon,
@@ -66,7 +70,7 @@ export function HourlyPage() {
       tooltip: {
         trigger: 'axis' as const,
         ...tooltipCommon(theme),
-        valueFormatter: (value: unknown) => `${Number(value).toFixed(2)} kWh`,
+        valueFormatter: kwhTooltipFormatter,
       },
       legend: { ...legendCommon(theme), data: ['Media', 'Mínimo', 'Máximo'] },
       grid: { left: 8, right: 14, top: 30, bottom: 32, containLabel: true },

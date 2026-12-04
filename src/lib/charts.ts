@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
+
 import { useEffect, useState } from 'react'
 import { useAppStore } from '../store/useAppStore'
 
@@ -107,6 +110,16 @@ export function formatNumber(value: number | null | undefined, decimals = 2): st
 export function formatKwh(value: number | null | undefined, decimals = 2): string {
   if (value == null || Number.isNaN(value)) return '—'
   return `${formatNumber(value, decimals)} kWh`
+}
+
+/**
+ * Formateador para los tooltips de ECharts. Los valores ausentes llegan como
+ * null y no deben mostrarse como "NaN kWh".
+ */
+export function kwhTooltipFormatter(value: unknown): string {
+  if (value == null) return '—'
+  const numeric = Number(value)
+  return Number.isFinite(numeric) ? formatKwh(numeric) : '—'
 }
 
 export function formatPct(value: number | null | undefined, decimals = 1): string {

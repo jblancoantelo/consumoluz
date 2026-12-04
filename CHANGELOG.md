@@ -4,8 +4,12 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 
 ## [2026-12-04]
 
+### Añadido
+- **Zoom por selección** en las gráficas con eje de fechas: el botón de selección de la caja de herramientas activa el modo, se arrastra sobre la zona que se quiere ampliar y la vista se ajusta a ese rango. La herramienta se desactiva sola al soltar, para que el ratón vuelva a mostrar los tooltips, y el botón de limpiar quita la selección.
+
 ### Corregido
 - El filtro por CUPS se aplica ahora a las observaciones antes de consolidar los días. Antes, si había varios suministros, un día podía quedar atribuido a un CUPS e incluir el consumo de los demás; ahora cada CUPS se analiza por separado y la opción **Todos** sigue sumando el conjunto.
+- En los tooltips de las gráficas, los días sin dato ya no se muestran como `0,00 kWh`: aparecen como `—` para no confundirlos con un consumo cero.
 
 ## [2026-12-03] — Primera versión
 
@@ -18,7 +22,7 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 - Comparativa **real vs totalizado** limitada a los días con ambos cálculos, con cobertura, días comparables, diferencia en kWh y porcentaje y tolerancia configurable `max(0.05 kWh, 1 %)`.
 - Detección de conflicto entre el totalizado del mes y el de la semana: se conservan ambos, se marca `Conflicto de totalizados` y se usa el mes como referencia principal.
 - Diez vistas: **Resumen**, **Evolución**, **Perfil horario**, **Días de la semana**, **Calendario**, **Reparto**, **Real vs totalizado**, **Avisos**, **Datos** y **Configuración**.
-- Gráficas con Apache ECharts (barras, líneas, tartas, mapas de calor, boxplot y dispersión) con zoom por rueda, control deslizante y selección, pantalla completa y exportación a PNG.
+- Gráficas con Apache ECharts (barras, líneas, tartas, mapas de calor, boxplot y dispersión) con zoom por rueda y control deslizante, pantalla completa y exportación a PNG.
 - Motor de avisos con trece tipos de regla: tendencia, pico, umbral, hora punta, día de la semana, fin de semana frente a laborables, comparación de periodos, peso nocturno, porcentaje estimado, huecos, rachas, desajuste real/totalizado y conflicto de fuentes, con ventana, umbral, severidad y horas de silenciado configurables.
 - Estimación de coste con precios P1/P2/P3, término fijo diario e impuestos.
 - Copia de seguridad completa en JSON validada con Zod, con restauración en modo **fusionar** o **reemplazar**, y exportación de la tabla diaria a CSV con `;` y coma decimal.

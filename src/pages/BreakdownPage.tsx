@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
+
 import { useMemo } from 'react'
 import { Coins, PieChart, Scale, Sigma } from 'lucide-react'
 import { ChartCard } from '../components/ChartCard'
@@ -12,6 +15,7 @@ import {
   formatKwh,
   formatMoney,
   formatPct,
+  kwhTooltipFormatter,
   longDate,
   tooltipCommon,
   useIsDark,
@@ -118,7 +122,7 @@ export function BreakdownPage() {
       tooltip: {
         trigger: 'axis' as const,
         ...tooltipCommon(theme),
-        valueFormatter: (value: unknown) => `${Number(value).toFixed(2)} kWh`,
+        valueFormatter: kwhTooltipFormatter,
       },
       legend: { ...{ textStyle: { color: theme.text, fontSize: 11 }, icon: 'roundRect', top: 0 }, data: ['P1', 'P2', 'P3'] },
       grid: { left: 8, right: 14, top: 28, bottom: 28, containLabel: true },
