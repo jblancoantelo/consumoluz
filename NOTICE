@@ -1,0 +1,54 @@
+Consumo Luz — Análisis de los exports de consumo eléctrico de UFD
+Copyright (C) 2026 Juan Blanco Antelo
+
+Este programa es software libre: puedes redistribuirlo y/o modificarlo bajo
+los términos de la GNU Affero General Public License, versión 3, tal y como
+la publica la Free Software Foundation. El texto completo de la licencia está
+en el fichero LICENSE de este repositorio.
+
+Este programa se distribuye con la esperanza de que sea útil, pero SIN NINGUNA
+GARANTÍA, ni siquiera la garantía implícita de COMERCIABILIDAD o IDONEIDAD PARA
+UN FIN PARTICULAR. Ver la GNU Affero General Public License para más detalles.
+
+Licencia: GNU AGPLv3, solo versión 3 (AGPL-3.0-only).
+Código fuente: https://github.com/jblancoantelo/consumoluz
+
+La GNU AGPLv3 no concede derechos sobre el nombre, el logotipo ni la marca del
+proyecto. Su uso requiere autorización del titular.
+
+--------------------------------------------------------------------------
+Componentes y servicios de terceros
+--------------------------------------------------------------------------
+
+La aplicación se compila y empaqueta en el navegador del usuario. Las
+siguientes dependencias se distribuyen junto al código compilado y conservan
+sus propias licencias:
+
+- React y React DOM (https://react.dev) — MIT.
+- Dexie (https://dexie.org) y dexie-react-hooks — Apache-2.0. Persistencia en
+  IndexedDB.
+- Apache ECharts (https://echarts.apache.org) — Apache-2.0. Gráficas.
+- read-excel-file (https://github.com/catamphetamine/read-excel-file) — MIT.
+  Lectura de los ficheros .xlsx.
+- fflate (https://github.com/101arrowz/fflate) — MIT. Descompresión de los
+  ficheros .zip.
+- Zod (https://zod.dev) — MIT. Validación de las copias de seguridad.
+- Zustand (https://github.com/pmndrs/zustand) — MIT. Estado de la aplicación.
+- date-fns (https://date-fns.org) — MIT. Fechas.
+- lucide-react (https://lucide.dev) — ISC. Iconos.
+- Tailwind CSS (https://tailwindcss.com) — MIT. Estilos.
+- Vite (https://vite.dev), @vitejs/plugin-react, vitest y tsx — MIT. Herramientas
+  de desarrollo y pruebas.
+- vite-plugin-pwa (https://vite-pwa-org.netlify.app) — MIT. Service Worker y
+  manifiesto PWA.
+- TypeScript (https://www.typescriptlang.org) — Apache-2.0.
+
+Datos y servicios de terceros:
+
+- Los exports de consumo eléctrico que importa la aplicación proceden de UFD
+  (Naturgy) y son responsabilidad del usuario. La aplicación no descarga datos
+  de UFD ni los envía a ningún servidor: todo se procesa en el navegador.
+- La aplicación no usa backend, analítica, telemetría ni servicios externos.
+
+Las licencias de esos componentes prevalecen sobre la de este proyecto en lo
+que respecta a su propio código.

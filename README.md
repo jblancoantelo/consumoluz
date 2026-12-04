@@ -109,6 +109,34 @@ scripts/
 - El JSON de copia de seguridad contiene datos personales de consumo. Guárdalo en un lugar seguro.
 - El repositorio ignora `exports/`, `*.xlsx` y `*.xls` para no subir exports reales.
 
+## Licencia
+
+Este proyecto se distribuye bajo la **GNU Affero General Public License v3.0,
+solo versión 3 (`AGPL-3.0-only`)**. El texto completo está en
+[`LICENSE`](LICENSE) y el aviso de copyright en [`NOTICE`](NOTICE).
+
+```
+Copyright (C) 2026 Juan Blanco Antelo
+
+Este programa es software libre: puedes redistribuirlo y/o modificarlo
+bajo los términos de la GNU Affero General Public License, versión 3.
+Se distribuye SIN NINGUNA GARANTÍA.
+```
+
+En resumen:
+
+- **Puedes** usar, copiar, modificar y vender el software, y cobrar por soporte
+  o alojamiento.
+- **Debes** entregar el código fuente completo —incluidas tus modificaciones— a
+  quien lo use, también si lo ofreces como servicio web (cláusula 13).
+- **Debes** mantener los avisos de copyright y de licencia.
+- La licencia **no concede derechos de marca**: el nombre «Consumo Luz» y sus
+  iconos no se pueden usar para identificar un fork.
+
+Si quieres contribuir, lee [`CONTRIBUTING.md`](CONTRIBUTING.md): hay que aceptar
+el [CLA v1.0](docs/legal/CLA.md). La estrategia legal completa (venta, doble
+licencia y marca) está en [`docs/legal/`](docs/legal/README.md).
+
 ## Notas sobre los exports de UFD
 
 - Los ficheros de día contienen 24 filas horarias con método `Real`.

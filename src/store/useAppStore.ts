@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
+
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { AlertDismissal, AlertRule, AppSettings } from '../types'

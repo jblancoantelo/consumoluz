@@ -5,6 +5,10 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 ## [2026-12-04]
 
 ### Añadido
+- Suite legal completa: licencia declarada como **AGPL-3.0-only** (`package.json`), `NOTICE` con el titular y las licencias de terceros, `CONTRIBUTING.md`, CLA v1.0 (`docs/legal/CLA.md`), registro de firmas y guía de marca.
+- Cabeceras SPDX en todos los ficheros de `src/`, `vite.config.ts` y `scripts/verify-exports.ts`.
+- Enlace «Código fuente (AGPLv3)» en la barra lateral para cumplir la cláusula 13 de la AGPL.
+- Sección **Licencia** en el `README.md`.
 - **Zoom por selección** en las gráficas con eje de fechas: el botón de selección de la caja de herramientas activa el modo, se arrastra sobre la zona que se quiere ampliar y la vista se ajusta a ese rango. La herramienta se desactiva sola al soltar, para que el ratón vuelva a mostrar los tooltips, y el botón de limpiar quita la selección.
 
 ### Corregido

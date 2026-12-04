@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
+
 import { useMemo } from 'react'
 import { Coins, Eye, Gauge, Moon, RotateCcw, ShieldCheck, Sun } from 'lucide-react'
 import { Badge, Button, Card, CardHeader, Field, Input, Select, StatCard, Switch } from '../components/ui'

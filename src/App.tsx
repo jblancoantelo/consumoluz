@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
+
 import { lazy, Suspense } from 'react'
 import { Layout } from './components/Layout'
 import { useAppStore } from './store/useAppStore'

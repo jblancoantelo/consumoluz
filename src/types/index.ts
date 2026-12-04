@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
+
 export type FileKind = 'day' | 'week' | 'month' | 'hourly'
 export type Granularity = 'hourly' | 'daily'
 export type Method = 'real' | 'estimated' | 'unknown'

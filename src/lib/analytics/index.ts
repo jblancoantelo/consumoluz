@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
+
 import { format, getDay, getISOWeek, getISOWeekYear, parseISO } from 'date-fns'
 import { es } from 'date-fns/locale'
 import type {

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
+
 import { useMemo, useState } from 'react'
 import { CalendarDays, CalendarRange, MousePointerClick } from 'lucide-react'
 import { ChartCard } from '../components/ChartCard'

@@ -1,3 +1,6 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
+
 import { useEffect, type ReactNode } from 'react'
 import {
   Bell,
@@ -143,6 +146,14 @@ export function Layout({ children }: { children: ReactNode }) {
             <p className="mt-1 text-[11px] leading-4 text-muted">
               IndexedDB para los datos y JSON para las copias. Sin servidor ni subidas.
             </p>
+            <a
+              href="https://github.com/jblancoantelo/consumoluz"
+              target="_blank"
+              rel="noreferrer"
+              className="mt-2 inline-block text-[11px] text-accent hover:underline"
+            >
+              Código fuente (AGPLv3)
+            </a>
           </div>
         </div>
       </aside>
