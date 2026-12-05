@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
 
-import { useMemo } from 'react'
-import { Coins, Eye, Gauge, Moon, RotateCcw, ShieldCheck, Sun } from 'lucide-react'
-import { Badge, Button, Card, CardHeader, Field, Input, Select, StatCard, Switch } from '../components/ui'
+import { useMemo, useState } from 'react'
+import { Coins, Download, Eye, Gauge, Moon, RefreshCw, RotateCcw, ShieldCheck, Sun } from 'lucide-react'
+import { Button, Card, CardHeader, Field, Input, Select, StatCard, Switch } from '../components/ui'
 import { useData } from '../hooks/useData'
 import { estimateCost } from '../lib/analytics'
 import { formatKwh, formatMoney } from '../lib/charts'
+import { APP_VERSION, BUILD_TIME, versionLabel } from '../pwa/version'
+import { checkForUpdate, downloadUpdate, usePwaUpdate, type UpdateCheck } from '../pwa/update'
 import { DEFAULT_SETTINGS, useAppStore } from '../store/useAppStore'
 
 function num(value: string): number {
@@ -20,6 +22,9 @@ export function SettingsPage() {
   const updateSettings = useAppStore((state) => state.updateSettings)
   const showToast = useAppStore((state) => state.showToast)
   const resetFilters = useAppStore((state) => state.resetFilters)
+  const updateAvailable = usePwaUpdate()
+  const [checking, setChecking] = useState(false)
+  const [checkResult, setCheckResult] = useState<UpdateCheck | null>(null)
 
   const preview = useMemo(() => {
     const values = buckets
@@ -36,6 +41,16 @@ export function SettingsPage() {
     updateSettings(DEFAULT_SETTINGS)
     resetFilters()
     showToast('Ajustes restablecidos a los valores por defecto.', 'success')
+  }
+
+  async function runCheck() {
+    setChecking(true)
+    setCheckResult(null)
+    try {
+      setCheckResult(await checkForUpdate())
+    } finally {
+      setChecking(false)
+    }
   }
 
   return (
@@ -270,9 +285,61 @@ export function SettingsPage() {
         </div>
       </Card>
 
+      <Card>
+        <CardHeader
+          title="Versión y actualizaciones"
+          subtitle="Comprueba si hay una compilación nueva publicada"
+          actions={<RefreshCw className="h-4 w-4 text-muted" />}
+        />
+        <div className="space-y-3 p-4">
+          <p className="text-[11px] text-muted">
+            Versión instalada:{' '}
+            <strong className="text-text">{versionLabel(APP_VERSION, BUILD_TIME)}</strong>
+          </p>
+
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" size="sm" onClick={() => void runCheck()} disabled={checking}>
+              <RefreshCw className={`h-3.5 w-3.5 ${checking ? 'animate-spin' : ''}`} />
+              {checking ? 'Buscando…' : 'Buscar actualizaciones'}
+            </Button>
+            {updateAvailable || checkResult?.status === 'update' ? (
+              <Button variant="primary" size="sm" onClick={() => void downloadUpdate()}>
+                <Download className="h-3.5 w-3.5" />
+                Descargar la nueva versión
+              </Button>
+            ) : null}
+          </div>
+
+          {checking ? (
+            <p className="text-[11px] text-muted">Comprobando si hay una versión nueva…</p>
+          ) : checkResult == null ? (
+            <p className="text-[11px] text-muted">No verificado.</p>
+          ) : checkResult.status === 'current' ? (
+            <p className="text-[11px] text-muted">
+              Tienes la última versión ({versionLabel(APP_VERSION, BUILD_TIME)}).
+            </p>
+          ) : checkResult.status === 'update' ? (
+            <div className="rounded-xl border border-info/25 bg-info/5 p-3 text-[11px] leading-5 text-muted">
+              Nueva versión disponible
+              {checkResult.remote
+                ? `: ${versionLabel(checkResult.remote.version, checkResult.remote.buildTime)}`
+                : ''}
+              . Pulsa «Descargar la nueva versión» para instalarla y recargar.
+            </div>
+          ) : checkResult.status === 'error' ? (
+            <div className="rounded-xl border border-danger/25 bg-danger/5 p-3 text-[11px] leading-5 text-muted">
+              No se pudo comprobar: {checkResult.message}
+            </div>
+          ) : (
+            <p className="text-[11px] text-muted">
+              Este navegador no tiene el service worker activo (en desarrollo no se registra).
+            </p>
+          )}
+        </div>
+      </Card>
+
       <Card className="p-4">
         <div className="flex flex-wrap items-center gap-3">
-          <Badge variant="muted">Consumo Luz 0.1.0</Badge>
           <p className="text-[11px] text-muted">
             Los ajustes se aplican al instante en todas las vistas.
           </p>

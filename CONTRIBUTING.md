@@ -61,6 +61,9 @@ guardan en IndexedDB.
   No se añade backend, analítica ni telemetría.
 - **PWA:** si cambias assets o el manifiesto, comprueba que el build sigue
   generando el Service Worker y que la app funciona offline.
+- **Versión:** si el cambio es visible para el usuario, sube la versión con
+  `npm run bump patch|minor|major` y anótalo en `CHANGELOG.md`. No edites
+  `package.json` y `package-lock.json` a mano por separado.
 - **Dependencias:** evita añadir librerías nuevas sin justificarlo; la app ya
   carga ECharts, Dexie y las herramientas de Excel/ZIP.
 

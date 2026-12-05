@@ -2,6 +2,18 @@
 
 Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas por fecha, de la más reciente a la más antigua.
 
+## [2026-12-05]
+
+### Añadido
+- **Versionado y actualizaciones**: la versión de `package.json` se inyecta en la app junto con la fecha de compilación, el build publica `version.json` y en **Configuración** se muestra la versión instalada, se busca una versión nueva y se descarga cuando el usuario quiere.
+- Script `npm run bump [patch|minor|major]` (`scripts/bump-version.mjs`) que actualiza `package.json` y `package-lock.json` de forma conjunta.
+- Utilidades de versión en `src/pwa/version.ts` y registro del service worker con comprobación manual en `src/pwa/update.ts`, con pruebas unitarias.
+- Banner en la cabecera cuando hay una compilación nueva esperando, con el botón **Descargar la nueva versión**.
+
+### Cambiado
+- El service worker ya no se actualiza solo: queda en espera y la app avisa con un banner y desde **Configuración**, para no recargar mientras se está trabajando.
+- Versión **0.2.0**.
+
 ## [2026-12-04]
 
 ### Añadido

@@ -1,7 +1,7 @@
 {
   "name": "consumoluz",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
-    "verify:exports": "tsx scripts/verify-exports.ts"
+    "verify:exports": "tsx scripts/verify-exports.ts",
+    "bump": "node scripts/bump-version.mjs"
   },
   "dependencies": {
     "date-fns": "^4.4.0",

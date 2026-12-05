@@ -8,6 +8,7 @@ import {
   CalendarRange,
   Clock3,
   Database,
+  Download,
   GitCompareArrows,
   LayoutDashboard,
   Menu,
@@ -22,6 +23,7 @@ import {
 } from 'lucide-react'
 import { useData } from '../hooks/useData'
 import { useIsDark } from '../lib/charts'
+import { downloadUpdate, usePwaUpdate } from '../pwa/update'
 import { useAppStore, type ViewId } from '../store/useAppStore'
 import { Button, Input, Select, Toast, cn } from './ui'
 import { ImportDialog } from '../features/import/ImportDialog'
@@ -65,6 +67,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const resetFilters = useAppStore((state) => state.resetFilters)
   const { imports } = useData()
   const dark = useIsDark()
+  const updateAvailable = usePwaUpdate()
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
@@ -251,6 +254,19 @@ export function Layout({ children }: { children: ReactNode }) {
             </span>
           </div>
         </header>
+
+        {updateAvailable ? (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-2 border-b border-accent/30 bg-accent/10 px-4 py-2 text-sm sm:px-6"
+          >
+            <span className="font-medium">Hay una versión nueva de la app.</span>
+            <Button variant="primary" size="sm" onClick={() => void downloadUpdate()}>
+              <Download className="h-3.5 w-3.5" />
+              Descargar la nueva versión
+            </Button>
+          </div>
+        ) : null}
 
         <main className="glow min-h-[calc(100vh-7rem)] px-4 py-4 sm:px-6 sm:py-6">
           {children}

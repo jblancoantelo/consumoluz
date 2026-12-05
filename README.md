@@ -41,6 +41,7 @@ Consulta el [CHANGELOG.md](CHANGELOG.md) para ver la evolución del proyecto.
   - CSV diario con `;` y coma decimal, listo para Excel en español.
   - Al restaurar un JSON se puede **fusionar** o **reemplazar**.
 - **PWA** instalable y con shell offline.
+- **Versión y actualizaciones**: en Configuración se muestra la versión instalada y su fecha de compilación, se puede buscar una versión nueva y descargarla con un botón. Cuando el service worker detecta una compilación nueva aparece un aviso; nada se recarga hasta que el usuario lo decide.
 
 ## Puesta en marcha
 
@@ -75,6 +76,7 @@ npm run preview
 | `npm run preview` | Sirve la build de producción. |
 | `npm test` | Tests con Vitest. |
 | `npm run verify:exports` | Lee los exports reales de `E:\Temp\VS\exports\luz` y muestra un resumen de detección, cobertura, duplicados, conflictos y desviaciones. |
+| `npm run bump [patch\|minor\|major]` | Sube la versión en `package.json` y `package-lock.json` (por defecto `patch`). |
 | `abrir-app.cmd` | Doble clic: compila si hace falta y sirve la app en `http://localhost:4173`. |
 
 ## Estructura
@@ -92,8 +94,10 @@ src/
     backup.ts        JSON/CSV y validación con Zod
     charts.ts        Tema y utilidades de ECharts
   pages/             Vistas de la aplicación
+  pwa/               Registro del service worker y comprobación de versiones
   store/             Zustand (ajustes, filtros, reglas, silencios)
 scripts/
+  bump-version.mjs   Sube la versión en package.json y package-lock.json
   verify-exports.ts  Verificación de solo lectura contra exports reales
 ```
 

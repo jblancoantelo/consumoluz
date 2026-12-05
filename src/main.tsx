@@ -3,11 +3,10 @@
 
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { registerSW } from 'virtual:pwa-register'
+// Registra el service worker en modo prompt y expone el estado de actualización.
+import './pwa/update'
 import App from './App'
 import './index.css'
-
-registerSW({ immediate: true })
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
