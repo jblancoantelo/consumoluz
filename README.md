@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/jblancoantelo/consumoluz/actions/workflows/ci.yml/badge.svg)](https://github.com/jblancoantelo/consumoluz/actions/workflows/ci.yml)
 
-Aplicación web local-first (PWA) para importar los exports de consumo eléctrico de UFD, analizarlos y comparar el **cálculo real** (detalle horario) con el **cálculo totalizado** (totales diarios de semana o mes).
+Aplicación web local-first (PWA) para importar los exports de consumo eléctrico de UFD (https://areaprivada.ufd.es), analizarlos y comparar el **cálculo real** (detalle horario) con el **cálculo totalizado** (totales diarios de semana o mes).
 
 Todo se ejecuta en el navegador: los Excel no se suben a ningún servidor y los datos se guardan en IndexedDB.
 
