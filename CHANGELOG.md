@@ -9,7 +9,8 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 
 ### Corregido
 - La barra de filtros ya no parpadea al bajar un poco: el ajuste de posición que hace el navegador al colapsar la cabecera se confundía con un scroll hacia arriba y provocaba un bucle. Ahora se ignora durante la transición y se re-sincroniza después, con pruebas unitarias.
-- Versión **0.2.1**.
+- Las gráficas vuelven a ajustarse al ancho disponible al rotar el móvil varias veces (horizontal → vertical → horizontal): se evita que las tarjetas dentro de rejillas queden bloqueadas por el ancho del canvas y se reintenta el redimensionado cuando el viewport móvil termina de estabilizarse, con pruebas unitarias.
+- Versión **0.2.2**.
 
 ## [2026-12-05]
 

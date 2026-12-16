@@ -27,6 +27,7 @@ import {
 import { CanvasRenderer } from 'echarts/renderers'
 import type { EChartsOption } from 'echarts'
 import type { EChartsType } from 'echarts/core'
+import { ORIENTATION_RESIZE_DELAYS, shouldResizeChart } from '../lib/chartResize'
 
 echarts.use([
   BarChart,
@@ -67,10 +68,55 @@ export function EChart({
 
   useEffect(() => {
     if (!containerRef.current) return
-    const chart = echarts.init(containerRef.current, undefined, { renderer: 'canvas' })
+    const container = containerRef.current
+    const chart = echarts.init(container, undefined, { renderer: 'canvas' })
     chartRef.current = chart
-    const observer = new ResizeObserver(() => chart.resize())
-    observer.observe(containerRef.current)
+
+    let frame: number | null = null
+    const timers = new Set<number>()
+
+    const resizeNow = () => {
+      frame = null
+      if (!chartRef.current) return
+      const width = container.clientWidth
+      const height = container.clientHeight
+      if (
+        !shouldResizeChart(
+          { width: chart.getWidth(), height: chart.getHeight() },
+          { width, height },
+        )
+      ) {
+        return
+      }
+      chart.resize()
+    }
+
+    // Se agrupan las peticiones en un frame para leer el layout ya actualizado
+    // y evitar bucles de ResizeObserver.
+    const scheduleResize = () => {
+      if (frame != null) return
+      frame = window.requestAnimationFrame(resizeNow)
+    }
+
+    // En móvil el cambio de orientación emite resize/orientationchange antes
+    // de que el viewport acabe de estabilizarse; se reintenta unos instantes
+    // después para que las gráficas recuperen el ancho correcto.
+    const scheduleOrientationResize = () => {
+      scheduleResize()
+      for (const delay of ORIENTATION_RESIZE_DELAYS) {
+        const timer = window.setTimeout(() => {
+          timers.delete(timer)
+          scheduleResize()
+        }, delay)
+        timers.add(timer)
+      }
+    }
+
+    const observer = new ResizeObserver(scheduleResize)
+    observer.observe(container)
+    window.addEventListener('resize', scheduleResize)
+    window.addEventListener('orientationchange', scheduleOrientationResize)
+    window.visualViewport?.addEventListener('resize', scheduleResize)
 
     // Zoom por selección: al terminar de arrastrar con la herramienta de
     // selección, se aplica el rango al dataZoom y se sale del modo brush.
@@ -128,6 +174,12 @@ export function EChart({
     return () => {
       chart.off('brushEnd', onBrushEnd)
       observer.disconnect()
+      window.removeEventListener('resize', scheduleResize)
+      window.removeEventListener('orientationchange', scheduleOrientationResize)
+      window.visualViewport?.removeEventListener('resize', scheduleResize)
+      if (frame != null) window.cancelAnimationFrame(frame)
+      for (const timer of timers) window.clearTimeout(timer)
+      timers.clear()
       chart.dispose()
       chartRef.current = null
     }
@@ -191,5 +243,11 @@ export function EChart({
     }
   }, [onEvents])
 
-  return <div ref={containerRef} className={className} style={{ height, width: '100%' }} />
+  return (
+    <div
+      ref={containerRef}
+      className={className}
+      style={{ height, width: '100%', minWidth: 0 }}
+    />
+  )
 }

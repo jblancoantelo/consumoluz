@@ -4,7 +4,7 @@
 import { useState, type ReactNode } from 'react'
 import { Maximize2 } from 'lucide-react'
 import { EChart, type ChartOption } from './EChart'
-import { Button, Card, CardHeader, Modal } from './ui'
+import { Button, Card, CardHeader, Modal, cn } from './ui'
 
 export function ChartCard({
   title,
@@ -26,7 +26,7 @@ export function ChartCard({
   const [fullscreen, setFullscreen] = useState(false)
   return (
     <>
-      <Card className={className}>
+      <Card className={cn('min-w-0', className)}>
         <CardHeader
           title={title}
           subtitle={subtitle}
