@@ -9,11 +9,16 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 - La barra de filtros de la cabecera se oculta al hacer scroll hacia abajo y vuelve a mostrarse al subir, para dejar más espacio al contenido. El título y los botones de la cabecera siguen siempre visibles.
 - En **Real vs contabilizado**, el detalle diario se agrupa por mes natural en secciones plegables, plegadas por defecto, con el total de días, el real, el totalizado y la diferencia de cada mes. Se puede desplegar o plegar todo de una vez.
 - En **Datos**, la lista de importaciones se agrupa por mes del periodo del fichero en secciones plegables, plegadas por defecto, con el número de ficheros, filas, observaciones y avisos de cada mes. Se puede desplegar o plegar todo de una vez.
+- Filtros rápidos de fecha en la barra de filtros: **Último mes**, **Último trimestre**, **Último semestre** y **Último año**, calculados desde la fecha más reciente con datos.
+
+### Cambiado
+- La barra de filtros ya no muestra el selector de **CUPS**; el rango de fechas y el modo de series siguen disponibles.
+- El botón **Limpiar filtros** se muestra como icono de papelera para ocupar menos espacio.
 
 ### Corregido
 - La barra de filtros ya no parpadea al bajar un poco: el ajuste de posición que hace el navegador al colapsar la cabecera se confundía con un scroll hacia arriba y provocaba un bucle. Ahora se ignora durante la transición y se re-sincroniza después, con pruebas unitarias.
 - Las gráficas vuelven a ajustarse al ancho disponible al rotar el móvil varias veces (horizontal → vertical → horizontal): se evita que las tarjetas dentro de rejillas queden bloqueadas por el ancho del canvas y se reintenta el redimensionado cuando el viewport móvil termina de estabilizarse, con pruebas unitarias.
-- Versión **0.4.1**.
+- Versión **0.4.2**.
 
 ## [2026-12-05]
 

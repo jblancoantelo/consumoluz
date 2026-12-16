@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
 
 import { describe, expect, it } from 'vitest'
-import { monthKey, monthLabel } from './dates'
+import { monthKey, monthLabel, quickRangeDates } from './dates'
 
 describe('monthKey', () => {
   it('devuelve el año y el mes de una fecha ISO', () => {
@@ -12,6 +12,20 @@ describe('monthKey', () => {
   it('devuelve cadena vacía si la fecha no es válida', () => {
     expect(monthKey('')).toBe('')
     expect(monthKey('marzo')).toBe('')
+  })
+})
+
+describe('quickRangeDates', () => {
+  it('resta el número de meses del filtro rápido', () => {
+    expect(quickRangeDates('2026-12-16', '1m')).toEqual({ from: '2026-11-16', to: '2026-12-16' })
+    expect(quickRangeDates('2026-12-16', '3m')).toEqual({ from: '2026-09-16', to: '2026-12-16' })
+    expect(quickRangeDates('2026-12-16', '6m')).toEqual({ from: '2026-06-16', to: '2026-12-16' })
+    expect(quickRangeDates('2026-12-16', '1y')).toEqual({ from: '2025-12-16', to: '2026-12-16' })
+  })
+
+  it('devuelve null si la fecha no es válida', () => {
+    expect(quickRangeDates('', '1m')).toBeNull()
+    expect(quickRangeDates('16/12/2026', '3m')).toBeNull()
   })
 })
 

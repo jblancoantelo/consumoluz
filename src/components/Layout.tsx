@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
 
-import { useEffect, type ReactNode } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 import {
   Bell,
   CalendarDays,
@@ -17,12 +17,14 @@ import {
   Settings,
   Sun,
   TrendingUp,
+  Trash2,
   Upload,
   X,
   Zap,
 } from 'lucide-react'
 import { useData } from '../hooks/useData'
 import { useScrollDirection } from '../hooks/useScrollDirection'
+import { QUICK_RANGES, quickRangeDates } from '../lib/dates'
 import { useIsDark } from '../lib/charts'
 import { downloadUpdate, usePwaUpdate } from '../pwa/update'
 import { useAppStore, type ViewId } from '../store/useAppStore'
@@ -66,7 +68,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const filters = useAppStore((state) => state.filters)
   const setFilters = useAppStore((state) => state.setFilters)
   const resetFilters = useAppStore((state) => state.resetFilters)
-  const { imports } = useData()
+  const { allBuckets } = useData()
   const dark = useIsDark()
   const updateAvailable = usePwaUpdate()
   const filtersHidden = useScrollDirection()
@@ -76,7 +78,10 @@ export function Layout({ children }: { children: ReactNode }) {
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#070b14' : '#f6f7fb')
   }, [dark])
 
-  const cups = [...new Set(imports.flatMap((record) => record.cups))].sort()
+  const latestDate = useMemo(
+    () => allBuckets.reduce((latest, bucket) => (bucket.date > latest ? bucket.date : latest), ''),
+    [allBuckets],
+  )
   const meta = VIEW_META[activeView]
 
   return (
@@ -224,23 +229,27 @@ export function Layout({ children }: { children: ReactNode }) {
                     className="h-8 w-[138px] text-xs"
                   />
                 </label>
-                {cups.length > 0 ? (
-                  <label className="flex items-center gap-1.5 text-[11px] text-muted">
-                    CUPS
-                    <Select
-                      value={filters.cups}
-                      onChange={(event) => setFilters({ cups: event.target.value })}
-                      className="h-8 w-[190px] text-xs"
-                    >
-                      <option value="">Todos</option>
-                      {cups.map((cup) => (
-                        <option key={cup} value={cup}>
-                          {cup}
-                        </option>
-                      ))}
-                    </Select>
-                  </label>
-                ) : null}
+                <div className="flex flex-wrap items-center gap-1">
+                  <span className="mr-0.5 text-[11px] text-muted">Rápido</span>
+                  {QUICK_RANGES.map((range) => {
+                    const dates = quickRangeDates(latestDate, range.id)
+                    const active =
+                      !!dates && filters.from === dates.from && filters.to === dates.to
+                    return (
+                      <Button
+                        key={range.id}
+                        variant={active ? 'secondary' : 'ghost'}
+                        size="sm"
+                        disabled={!dates}
+                        onClick={() => {
+                          if (dates) setFilters(dates)
+                        }}
+                      >
+                        {range.label}
+                      </Button>
+                    )
+                  })}
+                </div>
                 <label className="flex items-center gap-1.5 text-[11px] text-muted">
                   Series
                   <Select
@@ -255,9 +264,15 @@ export function Layout({ children }: { children: ReactNode }) {
                     <option value="totalized">Solo totalizado</option>
                   </Select>
                 </label>
-                {filters.from || filters.to || filters.cups || filters.series !== 'both' ? (
-                  <Button variant="ghost" size="sm" onClick={resetFilters}>
-                    Limpiar filtros
+                {filters.from || filters.to || filters.series !== 'both' ? (
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={resetFilters}
+                    aria-label="Limpiar filtros"
+                    title="Limpiar filtros"
+                  >
+                    <Trash2 className="h-4 w-4" />
                   </Button>
                 ) : null}
                 <span className="ml-auto hidden text-[11px] text-muted sm:block">

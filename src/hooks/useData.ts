@@ -36,7 +36,7 @@ export function useData(): DataResult {
   const safeObservations = observations ?? []
 
   // Filtramos las observaciones ANTES de consolidar los días: así cada día se
-  // calcula solo con el CUPS y el rango elegidos, sin mezclar suministros.
+  // calcula solo con el rango elegido, sin mezclar el resto de fechas.
   const filteredObservations = useMemo(
     () => filterObservations(safeObservations, filters),
     [safeObservations, filters],

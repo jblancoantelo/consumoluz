@@ -20,7 +20,6 @@ export type ViewId =
 export type SeriesMode = 'both' | 'real' | 'totalized'
 
 export interface Filters {
-  cups: string
   from: string
   to: string
   series: SeriesMode
@@ -261,9 +260,9 @@ export const useAppStore = create<AppState>()(
         })),
       clearDismissals: () => set({ dismissals: [] }),
       setDismissals: (dismissals) => set({ dismissals }),
-      filters: { cups: '', from: '', to: '', series: 'both' },
+      filters: { from: '', to: '', series: 'both' },
       setFilters: (patch) => set((state) => ({ filters: { ...state.filters, ...patch } })),
-      resetFilters: () => set({ filters: { cups: '', from: '', to: '', series: 'both' } }),
+      resetFilters: () => set({ filters: { from: '', to: '', series: 'both' } }),
       toast: null,
       showToast: (message, type = 'info') => set({ toast: { message, type } }),
       clearToast: () => set({ toast: null }),
