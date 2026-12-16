@@ -30,7 +30,7 @@ Consulta el [CHANGELOG.md](CHANGELOG.md) para ver la evolución del proyecto.
   - Días de la semana con comparación fin de semana vs laborables y mapa de calor.
   - Calendario diario y horario; clic en un día para ver su detalle.
   - Reparto P1/P2/P3, histograma, boxplot mensual y dispersión real vs totalizado.
-  - Comparativa por mes/semana y detalle diario.
+  - Comparativa por mes/semana y detalle diario agrupado por mes en secciones plegables.
   - Avisos configurables, con silenciado temporal.
   - Gestión de importaciones, calidad, huecos y copias de seguridad.
   - Configuración de tarifa, tolerancias, tema y series visibles.

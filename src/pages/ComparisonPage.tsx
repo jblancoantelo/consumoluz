@@ -282,7 +282,7 @@ export function ComparisonPage() {
       <Card>
         <CardHeader
           title="Detalle diario"
-          subtitle="Real, estimado y totalizado en columnas separadas"
+          subtitle="Agrupado por mes (plegado). Despliega un mes para ver el detalle diario"
           actions={
             <div className="flex items-center gap-2">
               <Badge variant={deviations.length ? 'danger' : 'success'}>
@@ -293,7 +293,7 @@ export function ComparisonPage() {
           }
         />
         <div className="p-4">
-          <ComparisonTable buckets={buckets} />
+          <ComparisonTable buckets={buckets} groupByMonth />
         </div>
       </Card>
 
