@@ -22,6 +22,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useData } from '../hooks/useData'
+import { useScrollDirection } from '../hooks/useScrollDirection'
 import { useIsDark } from '../lib/charts'
 import { downloadUpdate, usePwaUpdate } from '../pwa/update'
 import { useAppStore, type ViewId } from '../store/useAppStore'
@@ -68,6 +69,7 @@ export function Layout({ children }: { children: ReactNode }) {
   const { imports } = useData()
   const dark = useIsDark()
   const updateAvailable = usePwaUpdate()
+  const filtersHidden = useScrollDirection()
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
@@ -194,64 +196,75 @@ export function Layout({ children }: { children: ReactNode }) {
             </Button>
           </div>
 
-          <div className="flex flex-wrap items-end gap-2 border-t border-border/70 px-4 py-2 sm:px-6">
-            <label className="flex items-center gap-1.5 text-[11px] text-muted">
-              Desde
-              <Input
-                type="date"
-                value={filters.from}
-                onChange={(event) => setFilters({ from: event.target.value })}
-                className="h-8 w-[138px] text-xs"
-              />
-            </label>
-            <label className="flex items-center gap-1.5 text-[11px] text-muted">
-              Hasta
-              <Input
-                type="date"
-                value={filters.to}
-                onChange={(event) => setFilters({ to: event.target.value })}
-                className="h-8 w-[138px] text-xs"
-              />
-            </label>
-            {cups.length > 0 ? (
-              <label className="flex items-center gap-1.5 text-[11px] text-muted">
-                CUPS
-                <Select
-                  value={filters.cups}
-                  onChange={(event) => setFilters({ cups: event.target.value })}
-                  className="h-8 w-[190px] text-xs"
-                >
-                  <option value="">Todos</option>
-                  {cups.map((cup) => (
-                    <option key={cup} value={cup}>
-                      {cup}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-            ) : null}
-            <label className="flex items-center gap-1.5 text-[11px] text-muted">
-              Series
-              <Select
-                value={filters.series}
-                onChange={(event) =>
-                  setFilters({ series: event.target.value as typeof filters.series })
-                }
-                className="h-8 w-[150px] text-xs"
-              >
-                <option value="both">Real y totalizado</option>
-                <option value="real">Solo real</option>
-                <option value="totalized">Solo totalizado</option>
-              </Select>
-            </label>
-            {filters.from || filters.to || filters.cups || filters.series !== 'both' ? (
-              <Button variant="ghost" size="sm" onClick={resetFilters}>
-                Limpiar filtros
-              </Button>
-            ) : null}
-            <span className="ml-auto hidden text-[11px] text-muted sm:block">
-              {settings.toleranceKwh} kWh / {settings.tolerancePct} % de tolerancia
-            </span>
+          <div
+            className={cn(
+              'grid overflow-hidden transition-all duration-300 ease-out',
+              filtersHidden ? 'grid-rows-[0fr] opacity-0' : 'grid-rows-[1fr] opacity-100',
+            )}
+            aria-hidden={filtersHidden}
+            inert={filtersHidden}
+          >
+            <div className="min-h-0">
+              <div className="flex flex-wrap items-end gap-2 border-t border-border/70 px-4 py-2 sm:px-6">
+                <label className="flex items-center gap-1.5 text-[11px] text-muted">
+                  Desde
+                  <Input
+                    type="date"
+                    value={filters.from}
+                    onChange={(event) => setFilters({ from: event.target.value })}
+                    className="h-8 w-[138px] text-xs"
+                  />
+                </label>
+                <label className="flex items-center gap-1.5 text-[11px] text-muted">
+                  Hasta
+                  <Input
+                    type="date"
+                    value={filters.to}
+                    onChange={(event) => setFilters({ to: event.target.value })}
+                    className="h-8 w-[138px] text-xs"
+                  />
+                </label>
+                {cups.length > 0 ? (
+                  <label className="flex items-center gap-1.5 text-[11px] text-muted">
+                    CUPS
+                    <Select
+                      value={filters.cups}
+                      onChange={(event) => setFilters({ cups: event.target.value })}
+                      className="h-8 w-[190px] text-xs"
+                    >
+                      <option value="">Todos</option>
+                      {cups.map((cup) => (
+                        <option key={cup} value={cup}>
+                          {cup}
+                        </option>
+                      ))}
+                    </Select>
+                  </label>
+                ) : null}
+                <label className="flex items-center gap-1.5 text-[11px] text-muted">
+                  Series
+                  <Select
+                    value={filters.series}
+                    onChange={(event) =>
+                      setFilters({ series: event.target.value as typeof filters.series })
+                    }
+                    className="h-8 w-[150px] text-xs"
+                  >
+                    <option value="both">Real y totalizado</option>
+                    <option value="real">Solo real</option>
+                    <option value="totalized">Solo totalizado</option>
+                  </Select>
+                </label>
+                {filters.from || filters.to || filters.cups || filters.series !== 'both' ? (
+                  <Button variant="ghost" size="sm" onClick={resetFilters}>
+                    Limpiar filtros
+                  </Button>
+                ) : null}
+                <span className="ml-auto hidden text-[11px] text-muted sm:block">
+                  {settings.toleranceKwh} kWh / {settings.tolerancePct} % de tolerancia
+                </span>
+              </div>
+            </div>
           </div>
         </header>
 

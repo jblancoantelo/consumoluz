@@ -2,6 +2,11 @@
 
 Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas por fecha, de la más reciente a la más antigua.
 
+## [2026-12-16]
+
+### Añadido
+- La barra de filtros de la cabecera se oculta al hacer scroll hacia abajo y vuelve a mostrarse al subir, para dejar más espacio al contenido. El título y los botones de la cabecera siguen siempre visibles.
+
 ## [2026-12-05]
 
 ### Añadido
