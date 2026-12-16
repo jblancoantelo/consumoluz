@@ -2,11 +2,12 @@
 // Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
 
 import { useMemo, useState } from 'react'
-import { Coins, Download, Eye, Gauge, Moon, RefreshCw, RotateCcw, ShieldCheck, Sun } from 'lucide-react'
-import { Button, Card, CardHeader, Field, Input, Select, StatCard, Switch } from '../components/ui'
+import { Coins, Download, Eye, Gauge, History, Moon, RefreshCw, RotateCcw, ShieldCheck, Sun } from 'lucide-react'
+import { Badge, Button, Card, CardHeader, Field, Input, Modal, Select, StatCard, Switch } from '../components/ui'
 import { useData } from '../hooks/useData'
 import { estimateCost } from '../lib/analytics'
 import { formatKwh, formatMoney } from '../lib/charts'
+import { CHANGELOG_ENTRIES, changesForVersion, type ChangelogEntry } from '../lib/changelog'
 import { APP_VERSION, BUILD_TIME, versionLabel } from '../pwa/version'
 import { checkForUpdate, downloadUpdate, usePwaUpdate, type UpdateCheck } from '../pwa/update'
 import { DEFAULT_SETTINGS, useAppStore } from '../store/useAppStore'
@@ -14,6 +15,28 @@ import { DEFAULT_SETTINGS, useAppStore } from '../store/useAppStore'
 function num(value: string): number {
   const parsed = Number(value.replace(',', '.'))
   return Number.isFinite(parsed) ? parsed : 0
+}
+
+function ChangelogGroups({ entry }: { entry: ChangelogEntry }) {
+  return (
+    <div className="space-y-3">
+      {entry.groups.map((group) => (
+        <div key={group.title}>
+          <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">{group.title}</p>
+          <ul className="mt-1 list-disc space-y-1 pl-4 text-[11px] leading-5 text-text">
+            {group.items.map((item, index) => (
+              <li key={index}>{item}</li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function formatChangelogDate(date: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
+  return match ? `${match[3]}/${match[2]}/${match[1]}` : date
 }
 
 export function SettingsPage() {
@@ -25,6 +48,8 @@ export function SettingsPage() {
   const updateAvailable = usePwaUpdate()
   const [checking, setChecking] = useState(false)
   const [checkResult, setCheckResult] = useState<UpdateCheck | null>(null)
+  const [showChangelog, setShowChangelog] = useState(false)
+  const currentChanges = useMemo(() => changesForVersion(CHANGELOG_ENTRIES, APP_VERSION), [])
 
   const preview = useMemo(() => {
     const values = buckets
@@ -292,10 +317,25 @@ export function SettingsPage() {
           actions={<RefreshCw className="h-4 w-4 text-muted" />}
         />
         <div className="space-y-3 p-4">
-          <p className="text-[11px] text-muted">
-            Versión instalada:{' '}
-            <strong className="text-text">{versionLabel(APP_VERSION, BUILD_TIME)}</strong>
-          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-[11px] text-muted">
+              Versión instalada:{' '}
+              <strong className="text-text">{versionLabel(APP_VERSION, BUILD_TIME)}</strong>
+            </p>
+            <Button variant="ghost" size="sm" className="ml-auto" onClick={() => setShowChangelog(true)}>
+              <History className="h-3.5 w-3.5" /> Ver historial de cambios
+            </Button>
+          </div>
+
+          {currentChanges ? (
+            <div className="rounded-xl border border-border bg-panel-2/60 p-3">
+              <p className="mb-2 text-xs font-medium text-text">
+                Cambios de la versión {currentChanges.version ?? APP_VERSION}
+                <span className="ml-1 font-normal text-muted">· {formatChangelogDate(currentChanges.date)}</span>
+              </p>
+              <ChangelogGroups entry={currentChanges} />
+            </div>
+          ) : null}
 
           <div className="flex flex-wrap gap-2">
             <Button variant="secondary" size="sm" onClick={() => void runCheck()} disabled={checking}>
@@ -337,6 +377,28 @@ export function SettingsPage() {
           )}
         </div>
       </Card>
+
+      <Modal
+        open={showChangelog}
+        onClose={() => setShowChangelog(false)}
+        title="Historial de cambios"
+        subtitle="Todo el changelog, de más reciente a más antiguo"
+      >
+        <div className="space-y-5">
+          {CHANGELOG_ENTRIES.map((entry) => (
+            <section key={entry.date} className="border-b border-border pb-4 last:border-b-0 last:pb-0">
+              <div className="mb-2 flex flex-wrap items-center gap-2">
+                <Badge variant={entry.version === APP_VERSION ? 'accent' : 'default'}>
+                  {entry.version ? `v${entry.version}` : entry.date}
+                </Badge>
+                <span className="text-xs font-medium text-text">{formatChangelogDate(entry.date)}</span>
+                {entry.note ? <span className="text-[11px] text-muted">{entry.note}</span> : null}
+              </div>
+              <ChangelogGroups entry={entry} />
+            </section>
+          ))}
+        </div>
+      </Modal>
 
       <Card className="p-4">
         <div className="flex flex-wrap items-center gap-3">
