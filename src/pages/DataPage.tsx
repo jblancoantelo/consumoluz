@@ -5,6 +5,9 @@ import { useMemo, useRef, useState } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronRight,
+  ChevronsDownUp,
+  ChevronsUpDown,
   Database,
   Download,
   FileJson,
@@ -19,9 +22,10 @@ import { clearAllData, deleteImport, mergeData, replaceAllData } from '../db/db'
 import { buildBackup, downloadCsv, downloadJson, readBackupFile } from '../lib/backup'
 import { findGaps, statusLabel } from '../lib/analytics'
 import { formatNumber, longDate } from '../lib/charts'
+import { monthKey, monthLabel } from '../lib/dates'
 import { plural } from '../lib/text'
 import { useAppStore } from '../store/useAppStore'
-import type { FileKind, JsonBackup, Method } from '../types'
+import type { FileKind, ImportRecord, JsonBackup, Method } from '../types'
 
 const KIND_LABEL: Record<FileKind, string> = {
   day: 'Día',
@@ -36,6 +40,16 @@ function methodLabel(methods: Method[]): string {
     .join(' / ')
 }
 
+interface ImportMonthGroup {
+  key: string
+  label: string
+  records: ImportRecord[]
+  observations: number
+  rows: number
+  partial: number
+  warnings: number
+}
+
 export function DataPage() {
   const { imports, observations, buckets, coverage } = useData()
   const settings = useAppStore((state) => state.settings)
@@ -48,6 +62,7 @@ export function DataPage() {
   const fileRef = useRef<HTMLInputElement>(null)
   const [pending, setPending] = useState<JsonBackup | null>(null)
   const [busy, setBusy] = useState(false)
+  const [expandedImports, setExpandedImports] = useState<Set<string>>(() => new Set())
 
   const observationsByImport = useMemo(() => {
     const map = new Map<string, number>()
@@ -67,6 +82,48 @@ export function DataPage() {
     () => imports.filter((record) => record.warnings.length > 0),
     [imports],
   )
+
+  const importGroups = useMemo(() => {
+    const groups = new Map<string, ImportRecord[]>()
+    for (const record of imports) {
+      const key = monthKey(record.dateFrom) || monthKey(record.importedAt)
+      const list = groups.get(key)
+      if (list) list.push(record)
+      else groups.set(key, [record])
+    }
+    return [...groups.entries()]
+      .sort((a, b) => b[0].localeCompare(a[0]))
+      .map(([key, records]) => ({
+        key,
+        label: monthLabel(key) || 'Sin fecha',
+        records,
+        observations: records.reduce(
+          (acc, record) => acc + (observationsByImport.get(record.id) ?? 0),
+          0,
+        ),
+        rows: records.reduce((acc, record) => acc + record.rowCount, 0),
+        partial: records.filter((record) => !record.complete).length,
+        warnings: records.filter((record) => record.warnings.length > 0).length,
+      })) satisfies ImportMonthGroup[]
+  }, [imports, observationsByImport])
+
+  const allImportsExpanded =
+    importGroups.length > 0 && importGroups.every((group) => expandedImports.has(group.key))
+
+  const toggleImportGroup = (key: string) => {
+    setExpandedImports((current) => {
+      const next = new Set(current)
+      if (next.has(key)) next.delete(key)
+      else next.add(key)
+      return next
+    })
+  }
+
+  const toggleAllImportGroups = () => {
+    setExpandedImports(
+      allImportsExpanded ? new Set() : new Set(importGroups.map((group) => group.key)),
+    )
+  }
 
   const exportJson = () => {
     downloadJson(buildBackup(imports, observations, settings, alertRules, dismissals))
@@ -133,6 +190,74 @@ export function DataPage() {
       showToast(error instanceof Error ? error.message : 'No se pudo borrar.', 'error')
     }
   }
+
+  const renderImportRow = (record: ImportRecord) => (
+    <tr key={record.id} className="border-t border-border/70 hover:bg-panel-2/50">
+      <td className="max-w-[280px] px-3 py-2">
+        <p className="truncate font-medium text-text" title={record.fileName}>
+          {record.fileName}
+        </p>
+        <p className="mt-0.5 text-[10px] text-muted">
+          {observationsByImport.get(record.id) ?? 0} observaciones ·{' '}
+          {record.cups.join(', ')}
+        </p>
+        {record.warnings.length > 0 ? (
+          <details className="mt-1">
+            <summary className="cursor-pointer text-[10px] text-warning">
+              {plural(record.warnings.length, 'aviso', 'avisos')}
+            </summary>
+            <ul className="mt-1 space-y-0.5">
+              {record.warnings.map((warning) => (
+                <li key={warning} className="text-[10px] leading-4 text-warning">
+                  • {warning}
+                </li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+      </td>
+      <td className="px-3 py-2">
+        <Badge variant="accent">{KIND_LABEL[record.kind]}</Badge>
+      </td>
+      <td className="px-3 py-2 text-muted">{record.periodLabel}</td>
+      <td className="num px-3 py-2 text-muted">
+        {record.rowCount}
+        <span className="block text-[10px] text-muted-2">
+          {record.hourlyCount} h · {record.dailyCount} d
+        </span>
+      </td>
+      <td className="px-3 py-2 text-muted">{methodLabel(record.methods)}</td>
+      <td className="px-3 py-2">
+        <Badge variant={record.complete ? 'success' : 'warning'}>
+          {record.complete ? (
+            <><CheckCircle2 className="h-3 w-3" /> Completo</>
+          ) : (
+            'Parcial'
+          )}
+        </Badge>
+      </td>
+      <td className="px-3 py-2 text-muted">
+        {new Date(record.importedAt).toLocaleString('es-ES', {
+          day: '2-digit',
+          month: '2-digit',
+          year: '2-digit',
+          hour: '2-digit',
+          minute: '2-digit',
+        })}
+      </td>
+      <td className="px-3 py-2">
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => void removeImport(record.id, record.fileName)}
+          aria-label="Eliminar importación"
+          title="Eliminar importación"
+        >
+          <Trash2 className="h-4 w-4 text-danger" />
+        </Button>
+      </td>
+    </tr>
+  )
 
   return (
     <div className="space-y-4">
@@ -204,8 +329,29 @@ export function DataPage() {
       <Card>
         <CardHeader
           title="Importaciones"
-          subtitle="Cada fichero conserva sus observaciones originales"
-          actions={<Badge variant="muted">{imports.length} ficheros</Badge>}
+          subtitle="Agrupadas por mes del periodo (plegadas). Cada fichero conserva sus observaciones originales"
+          actions={
+            <div className="flex items-center gap-2">
+              {imports.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={toggleAllImportGroups}
+                  className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-border bg-panel-2 px-2.5 text-xs font-medium text-text transition hover:bg-panel-3"
+                >
+                  {allImportsExpanded ? (
+                    <>
+                      <ChevronsDownUp className="h-3.5 w-3.5" /> Plegar todo
+                    </>
+                  ) : (
+                    <>
+                      <ChevronsUpDown className="h-3.5 w-3.5" /> Desplegar todo
+                    </>
+                  )}
+                </button>
+              ) : null}
+              <Badge variant="muted">{imports.length} ficheros</Badge>
+            </div>
+          }
         />
         {imports.length === 0 ? (
           <div className="p-4">
@@ -229,75 +375,51 @@ export function DataPage() {
                   <th className="px-3 py-2 font-medium" />
                 </tr>
               </thead>
-              <tbody>
-                {imports.map((record) => (
-                  <tr key={record.id} className="border-t border-border/70 hover:bg-panel-2/50">
-                    <td className="max-w-[280px] px-3 py-2">
-                      <p className="truncate font-medium text-text" title={record.fileName}>
-                        {record.fileName}
-                      </p>
-                      <p className="mt-0.5 text-[10px] text-muted">
-                        {observationsByImport.get(record.id) ?? 0} observaciones ·{' '}
-                        {record.cups.join(', ')}
-                      </p>
-                      {record.warnings.length > 0 ? (
-                        <details className="mt-1">
-                          <summary className="cursor-pointer text-[10px] text-warning">
-                            {plural(record.warnings.length, 'aviso', 'avisos')}
-                          </summary>
-                          <ul className="mt-1 space-y-0.5">
-                            {record.warnings.map((warning) => (
-                              <li key={warning} className="text-[10px] leading-4 text-warning">
-                                • {warning}
-                              </li>
-                            ))}
-                          </ul>
-                        </details>
-                      ) : null}
-                    </td>
-                    <td className="px-3 py-2">
-                      <Badge variant="accent">{KIND_LABEL[record.kind]}</Badge>
-                    </td>
-                    <td className="px-3 py-2 text-muted">{record.periodLabel}</td>
-                    <td className="num px-3 py-2 text-muted">
-                      {record.rowCount}
-                      <span className="block text-[10px] text-muted-2">
-                        {record.hourlyCount} h · {record.dailyCount} d
-                      </span>
-                    </td>
-                    <td className="px-3 py-2 text-muted">{methodLabel(record.methods)}</td>
-                    <td className="px-3 py-2">
-                      <Badge variant={record.complete ? 'success' : 'warning'}>
-                        {record.complete ? (
-                          <><CheckCircle2 className="h-3 w-3" /> Completo</>
-                        ) : (
-                          'Parcial'
-                        )}
-                      </Badge>
-                    </td>
-                    <td className="px-3 py-2 text-muted">
-                      {new Date(record.importedAt).toLocaleString('es-ES', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: '2-digit',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </td>
-                    <td className="px-3 py-2">
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => void removeImport(record.id, record.fileName)}
-                        aria-label="Eliminar importación"
-                        title="Eliminar importación"
-                      >
-                        <Trash2 className="h-4 w-4 text-danger" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
+              {importGroups.map((group) => {
+                const open = expandedImports.has(group.key)
+                return (
+                  <tbody key={group.key} className="border-t border-border">
+                    <tr className="bg-panel-2/60 hover:bg-panel-2">
+                      <td colSpan={8} className="px-2 py-1.5">
+                        <button
+                          type="button"
+                          onClick={() => toggleImportGroup(group.key)}
+                          aria-expanded={open}
+                          className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-1 py-1 text-left transition hover:bg-panel-3/60"
+                        >
+                          <ChevronRight
+                            className={cn(
+                              'h-4 w-4 shrink-0 text-muted transition-transform',
+                              open ? 'rotate-90' : '',
+                            )}
+                          />
+                          <span className="text-xs font-semibold capitalize text-text">
+                            {group.label}
+                          </span>
+                          <span className="text-[11px] text-muted">
+                            {plural(group.records.length, 'fichero', 'ficheros')}
+                          </span>
+                          <span className="num text-[11px] text-muted">
+                            {formatNumber(group.rows, 0)} filas ·{' '}
+                            {formatNumber(group.observations, 0)} observaciones
+                          </span>
+                          {group.partial > 0 ? (
+                            <span className="text-[11px] text-warning">
+                              {plural(group.partial, 'parcial', 'parciales')}
+                            </span>
+                          ) : null}
+                          {group.warnings > 0 ? (
+                            <span className="text-[11px] text-warning">
+                              {plural(group.warnings, 'fichero con avisos', 'ficheros con avisos')}
+                            </span>
+                          ) : null}
+                        </button>
+                      </td>
+                    </tr>
+                    {open ? group.records.map(renderImportRow) : null}
+                  </tbody>
+                )
+              })}
             </table>
           </div>
         )}

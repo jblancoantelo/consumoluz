@@ -3,9 +3,8 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { ChevronRight, ChevronsDownUp, ChevronsUpDown, Columns3 } from 'lucide-react'
-import { format, parseISO } from 'date-fns'
-import { es } from 'date-fns/locale'
 import { formatKwh, formatPct, longDate } from '../lib/charts'
+import { monthKey, monthLabel } from '../lib/dates'
 import { statusLabel } from '../lib/analytics'
 import type { DayBucket, DayStatus } from '../types'
 import { Badge, cn } from './ui'
@@ -64,12 +63,6 @@ function statusVariant(status: DayStatus) {
   return 'muted' as const
 }
 
-/** «2026-03» → «Marzo 2026» */
-function monthLabel(monthKey: string): string {
-  const label = format(parseISO(`${monthKey}-01`), 'MMMM yyyy', { locale: es })
-  return label.charAt(0).toUpperCase() + label.slice(1)
-}
-
 interface MonthGroup {
   key: string
   label: string
@@ -84,7 +77,7 @@ interface MonthGroup {
 function buildMonthGroups(buckets: DayBucket[]): MonthGroup[] {
   const groups = new Map<string, DayBucket[]>()
   for (const bucket of buckets) {
-    const key = bucket.date.slice(0, 7)
+    const key = monthKey(bucket.date)
     const list = groups.get(key)
     if (list) list.push(bucket)
     else groups.set(key, [bucket])
