@@ -16,7 +16,7 @@ import { expandFile, parseFileBuffer } from '../../lib/parsers'
 import { plural } from '../../lib/text'
 import { useAppStore } from '../../store/useAppStore'
 import type { FileKind, ImportPreview, Method } from '../../types'
-import { Badge, Button, Modal, cn } from '../../components/ui'
+import { Badge, Button, Modal, Tabs, cn } from '../../components/ui'
 
 const KIND_LABEL: Record<FileKind, string> = {
   day: 'Día',
@@ -25,10 +25,81 @@ const KIND_LABEL: Record<FileKind, string> = {
   hourly: 'Rango horario',
 }
 
+type PreviewTab = 'ready' | 'issues'
+
 function methodLabel(methods: Method[]): string {
   return methods
     .map((method) => (method === 'real' ? 'Real' : method === 'estimated' ? 'Estimado' : 'Sin método'))
     .join(' · ')
+}
+
+function isReady(preview: ImportPreview): boolean {
+  return preview.status === 'ready' && Boolean(preview.parsed)
+}
+
+function PreviewRow({ preview }: { preview: ImportPreview }) {
+  return (
+    <div
+      className={cn(
+        'rounded-xl border p-3',
+        preview.status === 'error'
+          ? 'border-danger/30 bg-danger/5'
+          : preview.status === 'duplicate'
+            ? 'border-warning/25 bg-warning/5'
+            : 'border-border bg-panel-2/60',
+      )}
+    >
+      <div className="flex flex-wrap items-start gap-2">
+        <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="truncate text-sm font-medium text-text">{preview.fileName}</p>
+            {preview.parsed ? <Badge variant="accent">{KIND_LABEL[preview.parsed.kind]}</Badge> : null}
+            {preview.status === 'duplicate' ? (
+              <Badge variant="warning">
+                <Copy className="h-3 w-3" /> Ya importado
+              </Badge>
+            ) : null}
+            {preview.status === 'ready' ? (
+              <Badge variant="success">
+                <CheckCircle2 className="h-3 w-3" /> Se importará
+              </Badge>
+            ) : null}
+            {preview.status === 'error' ? (
+              <Badge variant="danger">
+                <AlertTriangle className="h-3 w-3" /> Error
+              </Badge>
+            ) : null}
+          </div>
+
+          {preview.parsed ? (
+            <>
+              <p className="mt-1 text-xs text-muted">
+                {preview.parsed.periodLabel} · {preview.parsed.rowCount} filas ·{' '}
+                {preview.parsed.hourlyCount} horarias · {preview.parsed.dailyCount} diarias
+                {preview.parsed.complete ? ' · completo' : ' · parcial'}
+              </p>
+              <p className="mt-0.5 text-[11px] text-muted-2">
+                {methodLabel(preview.parsed.methods)} · {preview.parsed.cups.join(', ')}
+              </p>
+              {preview.parsed.warnings.length > 0 ? (
+                <ul className="mt-2 space-y-1">
+                  {preview.parsed.warnings.map((warning) => (
+                    <li key={warning} className="flex items-start gap-1.5 text-[11px] text-warning">
+                      <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
+                      {warning}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </>
+          ) : (
+            <p className="mt-1 text-xs text-danger">{preview.error}</p>
+          )}
+        </div>
+      </div>
+    </div>
+  )
 }
 
 export function ImportDialog() {
@@ -37,11 +108,13 @@ export function ImportDialog() {
   const showToast = useAppStore((state) => state.showToast)
   const inputRef = useRef<HTMLInputElement>(null)
   const [previews, setPreviews] = useState<ImportPreview[]>([])
+  const [tab, setTab] = useState<PreviewTab>('ready')
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
 
   const reset = () => {
     setPreviews([])
+    setTab('ready')
     setBusy(false)
     setDragging(false)
     if (inputRef.current) inputRef.current.value = ''
@@ -123,7 +196,10 @@ export function ImportDialog() {
     setBusy(false)
   }
 
-  const ready = previews.filter((preview) => preview.status === 'ready' && preview.parsed)
+  const ready = previews.filter(isReady)
+  const issues = previews.filter((preview) => !isReady(preview))
+  const activeTab: PreviewTab = ready.length === 0 && issues.length > 0 ? 'issues' : tab
+  const visible = activeTab === 'ready' ? ready : issues
 
   const importAll = async () => {
     if (!ready.length) return
@@ -234,83 +310,34 @@ export function ImportDialog() {
 
         {previews.length > 0 ? (
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-muted">
-                {plural(previews.length, 'fichero detectado', 'ficheros detectados')}
-              </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <p className="text-xs font-medium text-muted">
+                  {plural(previews.length, 'fichero detectado', 'ficheros detectados')}
+                </p>
+                <Tabs
+                  value={activeTab}
+                  onChange={setTab}
+                  options={[
+                    { value: 'ready', label: `Se importarán (${ready.length})` },
+                    { value: 'issues', label: `Con problemas (${issues.length})` },
+                  ]}
+                />
+              </div>
               <Button variant="ghost" size="sm" onClick={reset} disabled={busy}>
                 Quitar lista
               </Button>
             </div>
             <div className="scrollbar-thin max-h-[46vh] space-y-2 overflow-y-auto pr-1">
-              {previews.map((preview) => (
-                <div
-                  key={preview.id}
-                  className={cn(
-                    'rounded-xl border p-3',
-                    preview.status === 'error'
-                      ? 'border-danger/30 bg-danger/5'
-                      : preview.status === 'duplicate'
-                        ? 'border-warning/25 bg-warning/5'
-                        : 'border-border bg-panel-2/60',
-                  )}
-                >
-                  <div className="flex flex-wrap items-start gap-2">
-                    <FileSpreadsheet className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <p className="truncate text-sm font-medium text-text">{preview.fileName}</p>
-                        {preview.parsed ? (
-                          <Badge variant="accent">{KIND_LABEL[preview.parsed.kind]}</Badge>
-                        ) : null}
-                        {preview.status === 'duplicate' ? (
-                          <Badge variant="warning">
-                            <Copy className="h-3 w-3" /> Duplicado
-                          </Badge>
-                        ) : null}
-                        {preview.status === 'ready' ? (
-                          <Badge variant="success">
-                            <CheckCircle2 className="h-3 w-3" /> Listo
-                          </Badge>
-                        ) : null}
-                        {preview.status === 'error' ? (
-                          <Badge variant="danger">
-                            <AlertTriangle className="h-3 w-3" /> Error
-                          </Badge>
-                        ) : null}
-                      </div>
-
-                      {preview.parsed ? (
-                        <>
-                          <p className="mt-1 text-xs text-muted">
-                            {preview.parsed.periodLabel} · {preview.parsed.rowCount} filas ·{' '}
-                            {preview.parsed.hourlyCount} horarias · {preview.parsed.dailyCount} diarias
-                            {preview.parsed.complete ? ' · completo' : ' · parcial'}
-                          </p>
-                          <p className="mt-0.5 text-[11px] text-muted-2">
-                            {methodLabel(preview.parsed.methods)} · {preview.parsed.cups.join(', ')}
-                          </p>
-                          {preview.parsed.warnings.length > 0 ? (
-                            <ul className="mt-2 space-y-1">
-                              {preview.parsed.warnings.map((warning) => (
-                                <li
-                                  key={warning}
-                                  className="flex items-start gap-1.5 text-[11px] text-warning"
-                                >
-                                  <AlertTriangle className="mt-0.5 h-3 w-3 shrink-0" />
-                                  {warning}
-                                </li>
-                              ))}
-                            </ul>
-                          ) : null}
-                        </>
-                      ) : (
-                        <p className="mt-1 text-xs text-danger">{preview.error}</p>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              ))}
+              {visible.length > 0 ? (
+                visible.map((preview) => <PreviewRow key={preview.id} preview={preview} />)
+              ) : (
+                <p className="rounded-xl border border-dashed border-border bg-panel-2/40 px-3 py-6 text-center text-xs text-muted">
+                  {activeTab === 'ready'
+                    ? 'Ningún fichero de la lista se va a importar.'
+                    : 'Todos los ficheros de la lista se van a importar sin problemas.'}
+                </p>
+              )}
             </div>
           </div>
         ) : (
