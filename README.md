@@ -58,55 +58,7 @@ Abre `http://localhost:5173`.
 
 Ejecuta **`abrir-app.cmd`** (doble clic). Si es la primera vez, compila la app y después la abre en tu navegador en `http://localhost:4173`. Mantén la ventana negra abierta mientras la uses; al cerrarla se detiene el servidor.
 
-> **No se puede abrir `dist/index.html` con doble clic.** Los navegadores bloquean los módulos y hojas de estilo servidos desde `file://` por CORS, y en ese origen tampoco está disponible IndexedDB, que es donde se guardan los datos. La app necesita un servidor local (el que lanza `abrir-app.cmd`).
-
-Para generar la versión de producción:
-
-```bash
-npm run build
-npm run preview
-```
-
-## Scripts
-
-| Script | Descripción |
-| --- | --- |
-| `npm run dev` | Servidor de desarrollo con HMR. |
-| `npm run build` | Comprueba TypeScript y genera `dist/`. |
-| `npm run preview` | Sirve la build de producción. |
-| `npm test` | Tests con Vitest. |
-| `npm run verify:exports` | Lee los exports reales de `E:\Temp\VS\exports\luz` y muestra un resumen de detección, cobertura, duplicados, conflictos y desviaciones. |
-| `npm run bump [patch\|minor\|major]` | Sube la versión en `package.json` y `package-lock.json` (por defecto `patch`). |
-| `abrir-app.cmd` | Doble clic: compila si hace falta y sirve la app en `http://localhost:4173`. |
-
-## Estructura
-
-```
-src/
-  components/        UI base, layout, gráficas y tabla comparativa
-  db/                Dexie/IndexedDB
-  features/import/   Diálogo de importación
-  hooks/             Datos vivos y filtros
-  lib/
-    alerts/          Motor de reglas de aviso
-    analytics/       Días, periodos, agregados, huecos, coste
-    parsers/         Lectura de Excel/ZIP y normalización
-    backup.ts        JSON/CSV y validación con Zod
-    charts.ts        Tema y utilidades de ECharts
-  pages/             Vistas de la aplicación
-  pwa/               Registro del service worker y comprobación de versiones
-  store/             Zustand (ajustes, filtros, reglas, silencios)
-scripts/
-  bump-version.mjs   Sube la versión en package.json y package-lock.json
-  verify-exports.ts  Verificación de solo lectura contra exports reales
-```
-
-## Modelo de datos
-
-- `ImportRecord`: metadatos de cada fichero importado (hash, tipo, rango, filas, avisos).
-- `Observation`: una lectura horaria o un total diario, con CUPS, fecha, hora, kWh, P1/P2/P3, método y tipo de fuente.
-- `DayBucket`: consolidado de un día con `realDetail`, `realDaily`, `estimatedDaily`, `estimatedDetail`, `totalized`, comparación, estado y conflictos.
-- Ajustes, reglas y silencios se guardan en `localStorage` mediante Zustand; importaciones y observaciones en IndexedDB.
+> **No se puede abrir `dist/index.html` con doble clic:** la app necesita un servidor local, como el que lanza `abrir-app.cmd`.
 
 ## Privacidad
 
@@ -141,15 +93,8 @@ En resumen:
 
 Si quieres contribuir, lee [`CONTRIBUTING.md`](CONTRIBUTING.md): hay que aceptar
 el [CLA v1.0](docs/legal/CLA.md). La estrategia legal completa (venta, doble
-licencia y marca) está en [`docs/legal/`](docs/legal/README.md).
-
-## Notas sobre los exports de UFD
-
-- Los ficheros de día contienen 24 filas horarias con método `Real`.
-- Los de semana y mes contienen totales diarios con método `Estimado`.
-- La suma de las 24 lecturas horarias puede diferir del total diario en unas centésimas por redondeo; la tolerancia por defecto lo absorbe.
-- Es habitual encontrar ficheros de mes con el mismo contenido pero nombre distinto. La app los marca como duplicados por contenido y avisa si el nombre no coincide con las fechas.
-- Si un mes y una semana dan totales distintos para el mismo día, se conservan ambos y se usa el mes como referencia principal.
+licencia y marca) está en [`docs/legal/`](docs/legal/README.md). Los detalles
+técnicos para desarrollar y colaborar están en [`AGENTS.md`](AGENTS.md).
 
 ## Limitaciones
 
