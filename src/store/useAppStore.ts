@@ -4,6 +4,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type { AlertDismissal, AlertRule, AppSettings } from '../types'
+import type { QuickRange } from '../lib/dates'
 
 export type ViewId =
   | 'dashboard'
@@ -20,9 +21,18 @@ export type ViewId =
 export type SeriesMode = 'both' | 'real' | 'totalized'
 
 export interface Filters {
+  /** Rango rápido activo; cadena vacía cuando el usuario elige fechas a mano. */
+  quickRange: QuickRange | ''
   from: string
   to: string
   series: SeriesMode
+}
+
+export const DEFAULT_FILTERS: Filters = {
+  quickRange: '1m',
+  from: '',
+  to: '',
+  series: 'both',
 }
 
 interface AppState {
@@ -260,16 +270,29 @@ export const useAppStore = create<AppState>()(
         })),
       clearDismissals: () => set({ dismissals: [] }),
       setDismissals: (dismissals) => set({ dismissals }),
-      filters: { from: '', to: '', series: 'both' },
+      filters: { ...DEFAULT_FILTERS },
       setFilters: (patch) => set((state) => ({ filters: { ...state.filters, ...patch } })),
-      resetFilters: () => set({ filters: { from: '', to: '', series: 'both' } }),
+      resetFilters: () => set({ filters: { ...DEFAULT_FILTERS } }),
       toast: null,
       showToast: (message, type = 'info') => set({ toast: { message, type } }),
       clearToast: () => set({ toast: null }),
     }),
     {
       name: 'consumoluz-ui',
-      version: 1,
+      version: 2,
+      migrate: (persistedState, version) => {
+        const state = persistedState as { filters?: Partial<Filters> } & Record<string, unknown>
+        if (!state?.filters) return persistedState as AppState
+        const { from = '', to = '', series = 'both' } = state.filters
+        const quickRange = state.filters.quickRange ?? (from || to ? '' : DEFAULT_FILTERS.quickRange)
+        const filters: Filters = {
+          quickRange: version < 2 && !from && !to ? DEFAULT_FILTERS.quickRange : quickRange,
+          from,
+          to,
+          series,
+        }
+        return { ...state, filters } as AppState
+      },
       partialize: (state) => ({
         activeView: state.activeView,
         settings: state.settings,

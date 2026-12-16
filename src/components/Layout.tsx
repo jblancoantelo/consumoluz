@@ -27,7 +27,7 @@ import { useScrollDirection } from '../hooks/useScrollDirection'
 import { QUICK_RANGES, quickRangeDates } from '../lib/dates'
 import { useIsDark } from '../lib/charts'
 import { downloadUpdate, usePwaUpdate } from '../pwa/update'
-import { useAppStore, type ViewId } from '../store/useAppStore'
+import { DEFAULT_FILTERS, useAppStore, type Filters, type ViewId } from '../store/useAppStore'
 import { Button, Input, Select, Toast, cn } from './ui'
 import { ImportDialog } from '../features/import/ImportDialog'
 
@@ -82,6 +82,9 @@ export function Layout({ children }: { children: ReactNode }) {
     () => allBuckets.reduce((latest, bucket) => (bucket.date > latest ? bucket.date : latest), ''),
     [allBuckets],
   )
+  const quickDates = filters.quickRange ? quickRangeDates(latestDate, filters.quickRange) : null
+  const fromValue = quickDates?.from ?? filters.from
+  const toValue = quickDates?.to ?? filters.to
   const meta = VIEW_META[activeView]
 
   return (
@@ -212,43 +215,48 @@ export function Layout({ children }: { children: ReactNode }) {
             <div className="min-h-0">
               <div className="flex flex-wrap items-end gap-2 border-t border-border/70 px-4 py-2 sm:px-6">
                 <label className="flex items-center gap-1.5 text-[11px] text-muted">
-                  Desde
-                  <Input
-                    type="date"
-                    value={filters.from}
-                    onChange={(event) => setFilters({ from: event.target.value })}
-                    className="h-8 w-[138px] text-xs"
-                  />
-                </label>
-                <label className="flex items-center gap-1.5 text-[11px] text-muted">
-                  Hasta
-                  <Input
-                    type="date"
-                    value={filters.to}
-                    onChange={(event) => setFilters({ to: event.target.value })}
-                    className="h-8 w-[138px] text-xs"
-                  />
-                </label>
-                <div className="flex flex-wrap items-center gap-1">
-                  <span className="mr-0.5 text-[11px] text-muted">Rápido</span>
-                  {QUICK_RANGES.map((range) => {
-                    const dates = quickRangeDates(latestDate, range.id)
-                    const active =
-                      !!dates && filters.from === dates.from && filters.to === dates.to
-                    return (
-                      <Button
-                        key={range.id}
-                        variant={active ? 'secondary' : 'ghost'}
-                        size="sm"
-                        disabled={!dates}
-                        onClick={() => {
-                          if (dates) setFilters(dates)
-                        }}
-                      >
+                  Periodo
+                  <Select
+                    value={filters.quickRange}
+                    onChange={(event) => {
+                      const quickRange = event.target.value as Filters['quickRange']
+                      if (quickRange) {
+                        setFilters({ quickRange, from: '', to: '' })
+                      } else {
+                        setFilters({ quickRange: '', from: fromValue, to: toValue })
+                      }
+                    }}
+                    className="h-8 w-[150px] text-xs"
+                  >
+                    {QUICK_RANGES.map((range) => (
+                      <option key={range.id} value={range.id}>
                         {range.label}
-                      </Button>
-                    )
-                  })}
+                      </option>
+                    ))}
+                    <option value="">Personalizado</option>
+                  </Select>
+                </label>
+                <div className="flex items-center gap-1">
+                  <Input
+                    type="date"
+                    aria-label="Desde"
+                    title="Desde"
+                    value={fromValue}
+                    onChange={(event) =>
+                      setFilters({ quickRange: '', from: event.target.value, to: toValue })
+                    }
+                    className="h-8 w-[138px] text-xs"
+                  />
+                  <Input
+                    type="date"
+                    aria-label="Hasta"
+                    title="Hasta"
+                    value={toValue}
+                    onChange={(event) =>
+                      setFilters({ quickRange: '', from: fromValue, to: event.target.value })
+                    }
+                    className="h-8 w-[138px] text-xs"
+                  />
                 </div>
                 <label className="flex items-center gap-1.5 text-[11px] text-muted">
                   Series
@@ -264,7 +272,10 @@ export function Layout({ children }: { children: ReactNode }) {
                     <option value="totalized">Solo totalizado</option>
                   </Select>
                 </label>
-                {filters.from || filters.to || filters.series !== 'both' ? (
+                {filters.from ||
+                filters.to ||
+                filters.quickRange !== DEFAULT_FILTERS.quickRange ||
+                filters.series !== 'both' ? (
                   <Button
                     variant="ghost"
                     size="icon"

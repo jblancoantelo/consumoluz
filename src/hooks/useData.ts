@@ -10,6 +10,7 @@ import {
   filterObservations,
   getCoverage,
 } from '../lib/analytics'
+import { quickRangeDates } from '../lib/dates'
 import { useAppStore } from '../store/useAppStore'
 import type { DayBucket, ImportRecord, Observation, PeriodSummary } from '../types'
 
@@ -35,21 +36,33 @@ export function useData(): DataResult {
   const safeImports = imports ?? []
   const safeObservations = observations ?? []
 
+  const allBuckets = useMemo(
+    () => buildDayBuckets(safeObservations, safeImports, settings).buckets,
+    [safeObservations, safeImports, settings],
+  )
+
+  // El rango rápido se resuelve contra la fecha más reciente con datos y se
+  // traduce a `from`/`to` antes de filtrar; así no pisa los rangos manuales.
+  const latestDate = useMemo(
+    () => allBuckets.reduce((latest, bucket) => (bucket.date > latest ? bucket.date : latest), ''),
+    [allBuckets],
+  )
+  const effectiveFilters = useMemo(() => {
+    if (!filters.quickRange) return filters
+    const dates = quickRangeDates(latestDate, filters.quickRange)
+    return dates ? { ...filters, ...dates } : filters
+  }, [filters, latestDate])
+
   // Filtramos las observaciones ANTES de consolidar los días: así cada día se
   // calcula solo con el rango elegido, sin mezclar el resto de fechas.
   const filteredObservations = useMemo(
-    () => filterObservations(safeObservations, filters),
-    [safeObservations, filters],
+    () => filterObservations(safeObservations, effectiveFilters),
+    [safeObservations, effectiveFilters],
   )
 
   const { buckets, hourly } = useMemo(
     () => buildDayBuckets(filteredObservations, safeImports, settings),
     [filteredObservations, safeImports, settings],
-  )
-
-  const allBuckets = useMemo(
-    () => buildDayBuckets(safeObservations, safeImports, settings).buckets,
-    [safeObservations, safeImports, settings],
   )
 
   const periodsMonth = useMemo(

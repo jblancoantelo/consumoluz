@@ -162,14 +162,14 @@ export function EvolutionPage() {
 
   const applyPreset = (days: number | 'all') => {
     if (days === 'all') {
-      setFilters({ from: '', to: '' })
+      setFilters({ quickRange: '', from: '', to: '' })
       return
     }
     const last = buckets[buckets.length - 1]?.date
     if (!last) return
     const date = new Date(`${last}T12:00:00`)
     date.setDate(date.getDate() - (days - 1))
-    setFilters({ from: date.toISOString().slice(0, 10), to: last })
+    setFilters({ quickRange: '', from: date.toISOString().slice(0, 10), to: last })
   }
 
   return (
