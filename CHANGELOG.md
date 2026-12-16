@@ -7,6 +7,10 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 ### Añadido
 - La barra de filtros de la cabecera se oculta al hacer scroll hacia abajo y vuelve a mostrarse al subir, para dejar más espacio al contenido. El título y los botones de la cabecera siguen siempre visibles.
 
+### Corregido
+- La barra de filtros ya no parpadea al bajar un poco: el ajuste de posición que hace el navegador al colapsar la cabecera se confundía con un scroll hacia arriba y provocaba un bucle. Ahora se ignora durante la transición y se re-sincroniza después, con pruebas unitarias.
+- Versión **0.2.1**.
+
 ## [2026-12-05]
 
 ### Añadido
