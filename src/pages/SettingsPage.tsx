@@ -2,12 +2,17 @@
 // Copyright (C) 2026 Juan Blanco Antelo — Consumo Luz
 
 import { useMemo, useState } from 'react'
-import { Coins, Download, Eye, Gauge, History, Moon, RefreshCw, RotateCcw, ShieldCheck, Sun } from 'lucide-react'
+import { ChevronDown, Coins, Download, Eye, Gauge, History, Moon, RefreshCw, RotateCcw, ShieldCheck, Sun } from 'lucide-react'
 import { Badge, Button, Card, CardHeader, Field, Input, Modal, Select, StatCard, Switch } from '../components/ui'
 import { useData } from '../hooks/useData'
 import { estimateCost } from '../lib/analytics'
 import { formatKwh, formatMoney } from '../lib/charts'
-import { CHANGELOG_ENTRIES, changesForVersion, type ChangelogEntry } from '../lib/changelog'
+import {
+  CHANGELOG_ENTRIES,
+  changesForVersion,
+  parseInlineMarkdown,
+  type ChangelogEntry,
+} from '../lib/changelog'
 import { APP_VERSION, BUILD_TIME, versionLabel } from '../pwa/version'
 import { checkForUpdate, downloadUpdate, usePwaUpdate, type UpdateCheck } from '../pwa/update'
 import { DEFAULT_SETTINGS, useAppStore } from '../store/useAppStore'
@@ -15,6 +20,46 @@ import { DEFAULT_SETTINGS, useAppStore } from '../store/useAppStore'
 function num(value: string): number {
   const parsed = Number(value.replace(',', '.'))
   return Number.isFinite(parsed) ? parsed : 0
+}
+
+function InlineMarkdown({ text }: { text: string }) {
+  return (
+    <>
+      {parseInlineMarkdown(text).map((token, index) => {
+        if (token.type === 'strong') {
+          return (
+            <strong key={index} className="font-semibold text-text">
+              {token.text}
+            </strong>
+          )
+        }
+        if (token.type === 'code') {
+          return (
+            <code
+              key={index}
+              className="rounded bg-panel-3 px-1 py-0.5 font-mono text-[10px] text-text"
+            >
+              {token.text}
+            </code>
+          )
+        }
+        if (token.type === 'link') {
+          return (
+            <a
+              key={index}
+              href={token.href}
+              target="_blank"
+              rel="noreferrer"
+              className="text-accent underline underline-offset-2 hover:brightness-110"
+            >
+              {token.text}
+            </a>
+          )
+        }
+        return token.text
+      })}
+    </>
+  )
 }
 
 function ChangelogGroups({ entry }: { entry: ChangelogEntry }) {
@@ -25,7 +70,9 @@ function ChangelogGroups({ entry }: { entry: ChangelogEntry }) {
           <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">{group.title}</p>
           <ul className="mt-1 list-disc space-y-1 pl-4 text-[11px] leading-5 text-text">
             {group.items.map((item, index) => (
-              <li key={index}>{item}</li>
+              <li key={index}>
+                <InlineMarkdown text={item} />
+              </li>
             ))}
           </ul>
         </div>
@@ -328,13 +375,16 @@ export function SettingsPage() {
           </div>
 
           {currentChanges ? (
-            <div className="rounded-xl border border-border bg-panel-2/60 p-3">
-              <p className="mb-2 text-xs font-medium text-text">
+            <details className="group rounded-xl border border-border bg-panel-2/60">
+              <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2 text-xs font-medium text-text">
+                <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted transition group-open:rotate-180" />
                 Cambios de la versión {currentChanges.version ?? APP_VERSION}
-                <span className="ml-1 font-normal text-muted">· {formatChangelogDate(currentChanges.date)}</span>
-              </p>
-              <ChangelogGroups entry={currentChanges} />
-            </div>
+                <span className="font-normal text-muted">· {formatChangelogDate(currentChanges.date)}</span>
+              </summary>
+              <div className="border-t border-border p-3">
+                <ChangelogGroups entry={currentChanges} />
+              </div>
+            </details>
           ) : null}
 
           <div className="flex flex-wrap gap-2">
@@ -385,8 +435,8 @@ export function SettingsPage() {
         subtitle="Todo el changelog, de más reciente a más antiguo"
       >
         <div className="space-y-5">
-          {CHANGELOG_ENTRIES.map((entry) => (
-            <section key={entry.date} className="border-b border-border pb-4 last:border-b-0 last:pb-0">
+          {CHANGELOG_ENTRIES.map((entry, index) => (
+            <section key={`${entry.date}-${entry.version ?? 'sin-version'}-${index}`} className="border-b border-border pb-4 last:border-b-0 last:pb-0">
               <div className="mb-2 flex flex-wrap items-center gap-2">
                 <Badge variant={entry.version === APP_VERSION ? 'accent' : 'default'}>
                   {entry.version ? `v${entry.version}` : entry.date}

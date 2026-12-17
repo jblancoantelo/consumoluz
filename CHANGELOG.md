@@ -5,22 +5,62 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 ## [2026-12-16]
 
 ### Añadido
-- En la modal de **Importar consumos**, la lista de ficheros detectados se separa en dos pestañas con su contador: **Se importarán** (los que se cargarán al pulsar el botón) y **Con problemas** (duplicados ya importados y ficheros con error de lectura). Si no queda ningún fichero importable, se abre directamente la pestaña de problemas.
-- La barra de filtros de la cabecera se oculta al hacer scroll hacia abajo y vuelve a mostrarse al subir, para dejar más espacio al contenido. El título y los botones de la cabecera siguen siempre visibles.
-- En **Real vs contabilizado**, el detalle diario se agrupa por mes natural en secciones plegables, plegadas por defecto, con el total de días, el real, el totalizado y la diferencia de cada mes. Se puede desplegar o plegar todo de una vez.
-- En **Datos**, la lista de importaciones se agrupa por mes del periodo del fichero en secciones plegables, plegadas por defecto, con el número de ficheros, filas, observaciones y avisos de cada mes. Se puede desplegar o plegar todo de una vez.
 - Filtro rápido de periodo con combo (**Último mes** por defecto, **Último trimestre**, **Último semestre**, **Último año** y **Personalizado**), calculado desde la fecha más reciente con datos y colocado delante de las fechas. Los dos selectores de fecha van juntos, sin las etiquetas «Desde» y «Hasta».
+
+### Cambiado
+- Los botones de preset de **Evolución** limpian el periodo rápido para no mezclarse con él; los filtros guardados de versiones anteriores se migran al nuevo formato.
+- Los cambios de la versión actual en **Configuración** se muestran plegados por defecto para ahorrar espacio vertical.
+- El historial de cambios interpreta el formato de Markdown: muestra las negritas, el código y los enlaces en lugar de los asteriscos y las comillas invertidas.
+- Versión **0.4.4**.
+
+## [2026-12-16]
+
+### Añadido
 - En **Configuración**, junto a la versión instalada se muestran los cambios de la versión actual, extraídos de `CHANGELOG.md`, y un botón para abrir el historial completo ordenado de más reciente a más antiguo.
+- Versión **0.4.3**.
+
+## [2026-12-16]
+
+### Añadido
+- Filtros rápidos de fecha en la barra de filtros: **Último mes**, **Último trimestre**, **Último semestre** y **Último año**, calculados desde la fecha más reciente con datos.
 
 ### Cambiado
 - La barra de filtros ya no muestra el selector de **CUPS**; el rango de fechas y el modo de series siguen disponibles.
 - El botón **Limpiar filtros** se muestra como icono de papelera para ocupar menos espacio.
-- Los botones de preset de **Evolución** limpian el periodo rápido para no mezclarse con él; los filtros guardados de versiones anteriores se migran al nuevo formato.
+- Versión **0.4.2**.
+
+## [2026-12-16]
+
+### Añadido
+- En la modal de **Importar consumos**, la lista de ficheros detectados se separa en dos pestañas con su contador: **Se importarán** (los que se cargarán al pulsar el botón) y **Con problemas** (duplicados ya importados y ficheros con error de lectura). Si no queda ningún fichero importable, se abre directamente la pestaña de problemas.
+- Versión **0.4.1**.
+
+## [2026-12-16]
+
+### Añadido
+- En **Datos**, la lista de importaciones se agrupa por mes del periodo del fichero en secciones plegables, plegadas por defecto, con el número de ficheros, filas, observaciones y avisos de cada mes. Se puede desplegar o plegar todo de una vez.
+- Versión **0.4.0**.
+
+## [2026-12-16]
+
+### Añadido
+- En **Real vs contabilizado**, el detalle diario se agrupa por mes natural en secciones plegables, plegadas por defecto, con el total de días, el real, el totalizado y la diferencia de cada mes. Se puede desplegar o plegar todo de una vez.
+- Versión **0.3.0**.
+
+## [2026-12-16]
+
+### Corregido
+- Las gráficas vuelven a ajustarse al ancho disponible al rotar el móvil varias veces (horizontal → vertical → horizontal): se evita que las tarjetas dentro de rejillas queden bloqueadas por el ancho del canvas y se reintenta el redimensionado cuando el viewport móvil termina de estabilizarse, con pruebas unitarias.
+- Versión **0.2.2**.
+
+## [2026-12-16]
+
+### Añadido
+- La barra de filtros de la cabecera se oculta al hacer scroll hacia abajo y vuelve a mostrarse al subir, para dejar más espacio al contenido. El título y los botones de la cabecera siguen siempre visibles.
 
 ### Corregido
 - La barra de filtros ya no parpadea al bajar un poco: el ajuste de posición que hace el navegador al colapsar la cabecera se confundía con un scroll hacia arriba y provocaba un bucle. Ahora se ignora durante la transición y se re-sincroniza después, con pruebas unitarias.
-- Las gráficas vuelven a ajustarse al ancho disponible al rotar el móvil varias veces (horizontal → vertical → horizontal): se evita que las tarjetas dentro de rejillas queden bloqueadas por el ancho del canvas y se reintenta el redimensionado cuando el viewport móvil termina de estabilizarse, con pruebas unitarias.
-- Versión **0.4.4**.
+- Versión **0.2.1**.
 
 ## [2026-12-05]
 
@@ -51,6 +91,7 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 ### Corregido
 - El filtro por CUPS se aplica ahora a las observaciones antes de consolidar los días. Antes, si había varios suministros, un día podía quedar atribuido a un CUPS e incluir el consumo de los demás; ahora cada CUPS se analiza por separado y la opción **Todos** sigue sumando el conjunto.
 - En los tooltips de las gráficas, los días sin dato ya no se muestran como `0,00 kWh`: aparecen como `—` para no confundirlos con un consumo cero.
+- Versión **0.1.0**.
 
 ## [2026-12-03] — Primera versión
 
@@ -78,6 +119,7 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 - Pruebas con Vitest para el parser y la analítica (15 pruebas).
 - `README.md` con funcionalidad, puesta en marcha, estructura, privacidad y notas sobre los exports de UFD, y `CHANGELOG.md` con el historial de cambios.
 - Textos de la interfaz con singular y plural correctos (`1 día` / `25 días`, `1 fichero importado` / `11 ficheros importados`).
+- Versión **0.1.0**.
 
 ## [2026-11-28]
 
