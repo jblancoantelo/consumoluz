@@ -2,6 +2,13 @@
 
 Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas por fecha, de la más reciente a la más antigua.
 
+## [2026-12-18]
+
+### Corregido
+- La importación reconoce la cabecera **«Consumo kWh»** (sin paréntesis) que UFD incluye ahora en los Excel horarios, además de la anterior **«Consumo (kWh)»**. Antes esos ficheros fallaban con «No se reconoce la cabecera del Excel».
+- El día de cambio a horario de verano (último domingo de marzo, con 23 horas horarias) se considera completo y ya no avisa de «Día incompleto: 23 de 24 horas».
+- Versión **0.4.5**.
+
 ## [2026-12-16]
 
 ### Añadido

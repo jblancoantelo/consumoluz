@@ -109,6 +109,12 @@ function daysInMonth(iso: string): number {
   return new Date(Date.UTC(y, m, 0)).getUTCDate()
 }
 
+function isDstSpringDay(iso: string): boolean {
+  const date = new Date(`${iso}T00:00:00Z`)
+  if (date.getUTCMonth() !== 2 || date.getUTCDay() !== 0) return false
+  return date.getUTCDate() + 7 > 31
+}
+
 function isConsecutive(sortedDates: string[]): boolean {
   if (sortedDates.length < 2) return true
   for (let i = 1; i < sortedDates.length; i += 1) {
@@ -163,7 +169,11 @@ function findHeader(rows: Row[]): HeaderMap {
     const row = rows[r] ?? []
     const headers = row.map(normalizeHeader)
     const date = headers.findIndex((h) => h === 'fecha')
-    const kwh = headers.findIndex((h) => h === 'consumo (kwh)' || h === 'consumo')
+    // UFD exporta la cabecera como «Consumo (kWh)» en unos ficheros y «Consumo kWh» en otros.
+    const kwh = headers.findIndex((h) => {
+      const compact = h.replace(/[\s()]/g, '')
+      return compact === 'consumo' || compact === 'consumokwh'
+    })
     const cups = headers.findIndex(
       (h) => h.includes('codigo universal') || h === 'cups' || h.includes('punto de suministro'),
     )
@@ -311,8 +321,10 @@ export function parseSheetRows(rows: Row[], fileName: string): ParsedFile {
   let complete = true
   if (kind === 'day' && hasHour) {
     const hours = new Set(observations.filter((o) => o.hour != null).map((o) => o.hour))
-    complete = hours.size === 24
-    if (!complete) warnings.push(`Día incompleto: ${hours.size} de 24 horas`)
+    // El último domingo de marzo (cambio a horario de verano en España) solo tiene 23 horas.
+    const expectedHours = isDstSpringDay(from) ? 23 : 24
+    complete = hours.size === expectedHours
+    if (!complete) warnings.push(`Día incompleto: ${hours.size} de ${expectedHours} horas`)
   } else if (kind === 'week') {
     complete = sortedDates.length === 7 && span === 7 && isConsecutive(sortedDates)
     if (!complete) warnings.push(`Semana incompleta: ${sortedDates.length} de 7 días`)

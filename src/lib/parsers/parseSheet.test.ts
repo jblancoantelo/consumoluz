@@ -85,6 +85,26 @@ describe('parseSheetRows', () => {
     expect(parsed.warnings.some((warning) => warning.includes('2 CUPS'))).toBe(true)
   })
 
+  it('acepta la cabecera «Consumo kWh» sin paréntesis que exporta UFD', () => {
+    const header = [...HEADER]
+    header[3] = 'Consumo kWh'
+    const parsed = parseSheetRows([header, ...dayRows('12/06/2026')], '2026-06-12.xlsx')
+    expect(parsed.kind).toBe('day')
+    expect(parsed.complete).toBe(true)
+    expect(parsed.observations).toHaveLength(24)
+    expect(parsed.observations[0].kwh).toBe(0.5)
+    expect(parsed.warnings).toHaveLength(0)
+  })
+
+  it('considera completo el día de cambio a horario de verano con 23 horas', () => {
+    const rows = dayRows('29/03/2026').filter((row) => Number(row[2]) !== 2)
+    const parsed = parseSheetRows([HEADER, ...rows], '2026-03-29.xlsx')
+    expect(parsed.kind).toBe('day')
+    expect(parsed.complete).toBe(true)
+    expect(parsed.observations).toHaveLength(23)
+    expect(parsed.warnings).toHaveLength(0)
+  })
+
   it('marca horas sin dato sin romper el día', () => {
     const rows = dayRows()
     rows[5][3] = 'Sin dato'
