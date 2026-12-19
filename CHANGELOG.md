@@ -6,7 +6,8 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 
 ### Añadido
 - En la pestaña **Con problemas** de la modal **Importar consumos**, filtros por tipo de problema (**Error** o **Ya importado**) y por tipo de fichero detectado (**Día**, **Semana**, **Mes** o **Rango horario**), con el contador de cada opción y un botón para limpiar los filtros.
-- Versión **0.4.6**.
+- En la zona de importación, enlace al **área privada de UFD** (`https://areaprivada.ufd.es`) e instrucciones de dónde sacar los exports y qué formatos se admiten: **Día** (horario, método Real), **Semana** y **Mes** (totales diarios, método Estimado) y **Rango horario** (detalle horario de varios días), en `.xlsx` o `.zip`.
+- Versión **0.4.7**.
 
 ## [2026-12-18]
 

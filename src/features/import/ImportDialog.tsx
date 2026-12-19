@@ -6,6 +6,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Copy,
+  ExternalLink,
   FileSpreadsheet,
   FileUp,
   Loader2,
@@ -438,16 +439,54 @@ export function ImportDialog() {
               )}
             </div>
           </div>
-        ) : (
-          <div className="rounded-xl border border-border bg-panel-2/50 p-3 text-[11px] leading-5 text-muted">
-            <p className="font-medium text-text">Qué se detecta automáticamente</p>
-            <p className="mt-1">
-              Día con 24 horas, semana con 7 días, mes con sus días, o un rango horario. El nombre
-              del fichero solo se usa como comprobación: si no coincide con el contenido, se avisa
-              pero no se bloquea la importación.
-            </p>
+        ) : null}
+
+        <div className="rounded-xl border border-border bg-panel-2/50 p-3 text-[11px] leading-5 text-muted">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-medium text-text">De dónde sacar los ficheros</p>
+            <a
+              href="https://areaprivada.ufd.es"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+            >
+              Área privada de UFD <ExternalLink className="h-3 w-3" />
+            </a>
           </div>
-        )}
+          <p className="mt-1">
+            Entra en el <span className="text-text">área privada de UFD</span> con tu usuario, ve a{' '}
+            <span className="text-text">Mis suministros → Mi consumo</span> y exporta el consumo en
+            Excel (<span className="text-text">.xlsx</span>). Puedes subir los .xlsx sueltos o un .zip
+            que los contenga; no se admite el CSV-CNMC.
+          </p>
+          <p className="mt-2 font-medium text-text">Ficheros soportados</p>
+          <ul className="mt-1 space-y-0.5">
+            <li>
+              <span className="text-text">Día:</span> Excel horario de un día (24 filas, una por
+              hora, 23 en el cambio a horario de verano), método <span className="text-text">Real</span>.
+            </li>
+            <li>
+              <span className="text-text">Semana:</span> totales diarios de 7 días consecutivos (sin
+              hora), método <span className="text-text">Estimado</span>.
+            </li>
+            <li>
+              <span className="text-text">Mes:</span> totales diarios de todos los días del mes (sin
+              hora), método <span className="text-text">Estimado</span>.
+            </li>
+            <li>
+              <span className="text-text">Rango horario:</span> detalle horario de varios días en un
+              mismo Excel, método <span className="text-text">Real</span>.
+            </li>
+          </ul>
+          <p className="mt-2">
+            Columnas necesarias: <span className="text-text">Fecha</span> y{' '}
+            <span className="text-text">Consumo (kWh)</span> o <span className="text-text">Consumo kWh</span>;
+            opcionales <span className="text-text">Hora</span>, <span className="text-text">CUPS</span>,{' '}
+            <span className="text-text">P1/P2/P3</span> y <span className="text-text">Método</span>. El tipo se
+            detecta por el contenido y el nombre del fichero solo se usa como comprobación: si no
+            coincide, se avisa pero no se bloquea la importación.
+          </p>
+        </div>
       </div>
     </Modal>
   )
