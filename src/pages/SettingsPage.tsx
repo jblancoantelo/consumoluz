@@ -354,6 +354,18 @@ export function SettingsPage() {
             Si borras los datos del navegador, perderás las importaciones. Exporta un JSON antes de
             limpiar el almacenamiento o cambiar de equipo.
           </p>
+          <p>
+            El código es abierto y se puede auditar:{' '}
+            <a
+              href="https://github.com/jblancoantelo/consumoluz"
+              target="_blank"
+              rel="noreferrer"
+              className="text-accent underline underline-offset-2 hover:brightness-110"
+            >
+              github.com/jblancoantelo/consumoluz
+            </a>{' '}
+            (AGPL-3.0-only).
+          </p>
         </div>
       </Card>
 
