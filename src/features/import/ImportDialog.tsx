@@ -37,6 +37,19 @@ const KIND_LABEL: Record<FileKind, string> = {
 
 type PreviewTab = 'ready' | 'issues'
 
+type ProgressPhase = 'analyzing' | 'importing'
+
+interface ImportProgress {
+  phase: ProgressPhase
+  current: number
+  total: number
+}
+
+const PHASE_LABEL: Record<ProgressPhase, string> = {
+  analyzing: 'Analizando ficheros',
+  importing: 'Importando ficheros',
+}
+
 const KIND_ORDER: FileKind[] = ['day', 'week', 'month', 'hourly']
 
 function FilterChip({
@@ -69,6 +82,33 @@ function methodLabel(methods: Method[]): string {
   return methods
     .map((method) => (method === 'real' ? 'Real' : method === 'estimated' ? 'Estimado' : 'Sin método'))
     .join(' · ')
+}
+
+function ProgressPanel({ progress }: { progress: ImportProgress }) {
+  const percent = progress.total > 0 ? Math.round((progress.current / progress.total) * 100) : 0
+  return (
+    <div
+      role="progressbar"
+      aria-valuemin={0}
+      aria-valuemax={progress.total}
+      aria-valuenow={progress.current}
+      aria-label={`${PHASE_LABEL[progress.phase]}: ${progress.current} de ${progress.total}`}
+      className="rounded-xl border border-accent/30 bg-accent/5 p-3"
+    >
+      <div className="flex items-center justify-between gap-2 text-xs">
+        <span className="font-medium text-text">
+          {PHASE_LABEL[progress.phase]}… {progress.current} de {progress.total}
+        </span>
+        <span className="tabular-nums text-accent">{percent} %</span>
+      </div>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-panel-2">
+        <div
+          className="h-full rounded-full bg-accent transition-[width] duration-200"
+          style={{ width: `${percent}%` }}
+        />
+      </div>
+    </div>
+  )
 }
 
 function isReady(preview: ImportPreview): boolean {
@@ -150,6 +190,7 @@ export function ImportDialog() {
   const [issueType, setIssueType] = useState<IssueTypeFilter>('all')
   const [issueKind, setIssueKind] = useState<KindFilter>('all')
   const [busy, setBusy] = useState(false)
+  const [progress, setProgress] = useState<ImportProgress | null>(null)
   const [dragging, setDragging] = useState(false)
   const [composerOpen, setComposerOpen] = useState(true)
 
@@ -159,6 +200,7 @@ export function ImportDialog() {
     setIssueType('all')
     setIssueKind('all')
     setBusy(false)
+    setProgress(null)
     setDragging(false)
     setComposerOpen(true)
     if (inputRef.current) inputRef.current.value = ''
@@ -168,10 +210,16 @@ export function ImportDialog() {
     const files = [...fileList]
     if (!files.length) return
     setBusy(true)
+    let done = 0
+    let total = files.length
+    const report = () => setProgress({ phase: 'analyzing', current: done, total })
+    report()
     const next: ImportPreview[] = []
     for (const file of files) {
       try {
         const entries = await expandFile(file)
+        total += entries.length - 1
+        report()
         for (const entry of entries) {
           try {
             const parsed = await parseFileBuffer(entry.buffer, entry.name)
@@ -198,6 +246,8 @@ export function ImportDialog() {
               status: 'error',
             })
           }
+          done += 1
+          report()
         }
       } catch (error) {
         next.push({
@@ -210,6 +260,8 @@ export function ImportDialog() {
           duplicate: false,
           status: 'error',
         })
+        done += 1
+        report()
       }
     }
 
@@ -238,6 +290,7 @@ export function ImportDialog() {
       return [...current, ...ordered]
     })
     setComposerOpen(false)
+    setProgress(null)
     setBusy(false)
   }
 
@@ -254,12 +307,14 @@ export function ImportDialog() {
   const importAll = async () => {
     if (!ready.length) return
     setBusy(true)
+    setProgress({ phase: 'importing', current: 0, total: ready.length })
     let imported = 0
     try {
       for (const preview of ready) {
         if (!preview.parsed) continue
         await addImport(preview.parsed, preview.fileHash)
         imported += 1
+        setProgress({ phase: 'importing', current: imported, total: ready.length })
       }
       showToast(
         `${plural(imported, 'fichero importado', 'ficheros importados')}. Los datos ya están disponibles en las vistas.`,
@@ -270,6 +325,7 @@ export function ImportDialog() {
     } catch (error) {
       showToast(error instanceof Error ? error.message : 'No se pudo importar', 'error')
     } finally {
+      setProgress(null)
       setBusy(false)
     }
   }
@@ -305,7 +361,9 @@ export function ImportDialog() {
             </Button>
             <Button variant="primary" onClick={importAll} disabled={!ready.length || busy}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
-              Importar {ready.length || ''}
+              {progress
+                ? `${progress.phase === 'importing' ? 'Importando' : 'Analizando'} ${progress.current} de ${progress.total}`
+                : `Importar ${ready.length || ''}`}
             </Button>
           </div>
         </div>
@@ -359,6 +417,8 @@ export function ImportDialog() {
             }}
           />
         </div>
+
+        {progress ? <ProgressPanel progress={progress} /> : null}
 
         {previews.length > 0 ? (
           <Button
