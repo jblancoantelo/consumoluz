@@ -11,8 +11,9 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 - En **Configuración**, apartado **Privacidad y datos**, enlace al repositorio del código fuente (`github.com/jblancoantelo/consumoluz`, AGPL-3.0-only) para poder auditarlo.
 
 ### Cambiado
+- En la modal **Importar consumos**, la información de **De dónde sacar los ficheros** (instrucciones, formatos admitidos y columnas necesarias) aparece plegada por defecto y se despliega al pulsar el título.
 - En móvil, tras analizar los ficheros, la modal **Importar consumos** pliega automáticamente la zona de subida y las instrucciones para dar prioridad a la lista de **Se importarán** y **Con problemas**; se puede volver a desplegar con el botón **Añadir más ficheros o ver instrucciones**. En escritorio se mantiene igual.
-- Versión **0.4.12**.
+- Versión **0.4.13**.
 
 ### Corregido
 - La modal **Importar consumos** ya no se cierra al pulsar fuera de ella ni con la tecla Escape; solo se cierra con la **X**, con **Cancelar** o tras completar la importación, para no perder por accidente la lista de ficheros analizados.

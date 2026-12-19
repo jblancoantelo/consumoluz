@@ -209,6 +209,7 @@ function PreviewRow({
 
 export function ImportDialog() {
   const open = useAppStore((state) => state.importOpen)
+  const [infoOpen, setInfoOpen] = useState(false)
   const setOpen = useAppStore((state) => state.setImportOpen)
   const showToast = useAppStore((state) => state.showToast)
   const inputRef = useRef<HTMLInputElement>(null)
@@ -234,6 +235,7 @@ export function ImportDialog() {
     setActiveImportId(null)
     setDragging(false)
     setComposerOpen(true)
+    setInfoOpen(false)
     if (inputRef.current) inputRef.current.value = ''
   }
 
@@ -605,7 +607,20 @@ export function ImportDialog() {
           )}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-medium text-text">De dónde sacar los ficheros</p>
+            <button
+              type="button"
+              onClick={() => setInfoOpen((value) => !value)}
+              aria-expanded={infoOpen}
+              className="inline-flex items-center gap-1 font-medium text-text"
+            >
+              <ChevronDown
+                className={cn(
+                  'h-3 w-3 transition-transform',
+                  infoOpen ? 'rotate-180' : 'rotate-0',
+                )}
+              />
+              De dónde sacar los ficheros
+            </button>
             <a
               href="https://areaprivada.ufd.es"
               target="_blank"
@@ -615,39 +630,43 @@ export function ImportDialog() {
               Área privada de UFD <ExternalLink className="h-3 w-3" />
             </a>
           </div>
-          <p className="mt-1">
-            Entra en el <span className="text-text">área privada de UFD</span> con tu usuario, ve a{' '}
-            <span className="text-text">Mis suministros → Mi consumo</span> y exporta el consumo en
-            Excel (<span className="text-text">.xlsx</span>). Puedes subir los .xlsx sueltos o un .zip
-            que los contenga; no se admite el CSV-CNMC.
-          </p>
-          <p className="mt-2 font-medium text-text">Ficheros soportados</p>
-          <ul className="mt-1 space-y-0.5">
-            <li>
-              <span className="text-text">Día:</span> Excel horario de un día (24 filas, una por
-              hora, 23 en el cambio a horario de verano), método <span className="text-text">Real</span>.
-            </li>
-            <li>
-              <span className="text-text">Semana:</span> totales diarios de 7 días consecutivos (sin
-              hora), método <span className="text-text">Estimado</span>.
-            </li>
-            <li>
-              <span className="text-text">Mes:</span> totales diarios de todos los días del mes (sin
-              hora), método <span className="text-text">Estimado</span>.
-            </li>
-            <li>
-              <span className="text-text">Rango horario:</span> detalle horario de varios días en un
-              mismo Excel, método <span className="text-text">Real</span>.
-            </li>
-          </ul>
-          <p className="mt-2">
-            Columnas necesarias: <span className="text-text">Fecha</span> y{' '}
-            <span className="text-text">Consumo (kWh)</span> o <span className="text-text">Consumo kWh</span>;
-            opcionales <span className="text-text">Hora</span>, <span className="text-text">CUPS</span>,{' '}
-            <span className="text-text">P1/P2/P3</span> y <span className="text-text">Método</span>. El tipo se
-            detecta por el contenido y el nombre del fichero solo se usa como comprobación: si no
-            coincide, se avisa pero no se bloquea la importación.
-          </p>
+          {infoOpen ? (
+            <>
+              <p className="mt-1">
+                Entra en el <span className="text-text">área privada de UFD</span> con tu usuario, ve a{' '}
+                <span className="text-text">Mis suministros → Mi consumo</span> y exporta el consumo en
+                Excel (<span className="text-text">.xlsx</span>). Puedes subir los .xlsx sueltos o un .zip
+                que los contenga; no se admite el CSV-CNMC.
+              </p>
+              <p className="mt-2 font-medium text-text">Ficheros soportados</p>
+              <ul className="mt-1 space-y-0.5">
+                <li>
+                  <span className="text-text">Día:</span> Excel horario de un día (24 filas, una por
+                  hora, 23 en el cambio a horario de verano), método <span className="text-text">Real</span>.
+                </li>
+                <li>
+                  <span className="text-text">Semana:</span> totales diarios de 7 días consecutivos (sin
+                  hora), método <span className="text-text">Estimado</span>.
+                </li>
+                <li>
+                  <span className="text-text">Mes:</span> totales diarios de todos los días del mes (sin
+                  hora), método <span className="text-text">Estimado</span>.
+                </li>
+                <li>
+                  <span className="text-text">Rango horario:</span> detalle horario de varios días en un
+                  mismo Excel, método <span className="text-text">Real</span>.
+                </li>
+              </ul>
+              <p className="mt-2">
+                Columnas necesarias: <span className="text-text">Fecha</span> y{' '}
+                <span className="text-text">Consumo (kWh)</span> o <span className="text-text">Consumo kWh</span>;
+                opcionales <span className="text-text">Hora</span>, <span className="text-text">CUPS</span>,{' '}
+                <span className="text-text">P1/P2/P3</span> y <span className="text-text">Método</span>. El tipo se
+                detecta por el contenido y el nombre del fichero solo se usa como comprobación: si no
+                coincide, se avisa pero no se bloquea la importación.
+              </p>
+            </>
+          ) : null}
         </div>
       </div>
     </Modal>
