@@ -224,6 +224,7 @@ export function Modal({
   children,
   footer,
   width = 'max-w-3xl',
+  dismissible = true,
 }: {
   open: boolean
   onClose: () => void
@@ -232,9 +233,11 @@ export function Modal({
   children: ReactNode
   footer?: ReactNode
   width?: string
+  /** Si es `false`, solo se cierra con la X o con los botones propios del diálogo. */
+  dismissible?: boolean
 }) {
   useEffect(() => {
-    if (!open) return
+    if (!open || !dismissible) return
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose()
     }
@@ -244,12 +247,15 @@ export function Modal({
       document.removeEventListener('keydown', onKeyDown)
       document.body.style.overflow = ''
     }
-  }, [open, onClose])
+  }, [open, onClose, dismissible])
 
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6">
-      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <div
+        className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+        onClick={dismissible ? onClose : undefined}
+      />
       <div
         className={cn(
           'relative flex max-h-[92vh] w-full flex-col overflow-hidden rounded-2xl border border-border bg-panel shadow-2xl',

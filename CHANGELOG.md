@@ -10,7 +10,10 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 
 ### Cambiado
 - En móvil, tras analizar los ficheros, la modal **Importar consumos** pliega automáticamente la zona de subida y las instrucciones para dar prioridad a la lista de **Se importarán** y **Con problemas**; se puede volver a desplegar con el botón **Añadir más ficheros o ver instrucciones**. En escritorio se mantiene igual.
-- Versión **0.4.8**.
+- Versión **0.4.9**.
+
+### Corregido
+- La modal **Importar consumos** ya no se cierra al pulsar fuera de ella ni con la tecla Escape; solo se cierra con la **X**, con **Cancelar** o tras completar la importación, para no perder por accidente la lista de ficheros analizados.
 
 ## [2026-12-18]
 

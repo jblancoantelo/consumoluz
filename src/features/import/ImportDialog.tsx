@@ -286,6 +286,7 @@ export function ImportDialog() {
       title="Importar consumos"
       subtitle="Puedes soltar un ZIP con varios Excel o seleccionar ficheros .xlsx sueltos"
       width="max-w-4xl"
+      dismissible={false}
       footer={
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-[11px] text-muted">
