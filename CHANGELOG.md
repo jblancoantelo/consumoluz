@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas por fecha, de la más reciente a la más antigua.
 
+## [2026-12-19]
+
+### Añadido
+- En la pestaña **Con problemas** de la modal **Importar consumos**, filtros por tipo de problema (**Error** o **Ya importado**) y por tipo de fichero detectado (**Día**, **Semana**, **Mes** o **Rango horario**), con el contador de cada opción y un botón para limpiar los filtros.
+- Versión **0.4.6**.
+
 ## [2026-12-18]
 
 ### Corregido

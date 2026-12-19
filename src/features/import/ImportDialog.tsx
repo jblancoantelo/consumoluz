@@ -17,6 +17,13 @@ import { plural } from '../../lib/text'
 import { useAppStore } from '../../store/useAppStore'
 import type { FileKind, ImportPreview, Method } from '../../types'
 import { Badge, Button, Modal, Tabs, cn } from '../../components/ui'
+import {
+  countIssuesByKind,
+  countIssuesByType,
+  filterIssues,
+  type IssueTypeFilter,
+  type KindFilter,
+} from './filters'
 
 const KIND_LABEL: Record<FileKind, string> = {
   day: 'Día',
@@ -26,6 +33,34 @@ const KIND_LABEL: Record<FileKind, string> = {
 }
 
 type PreviewTab = 'ready' | 'issues'
+
+const KIND_ORDER: FileKind[] = ['day', 'week', 'month', 'hourly']
+
+function FilterChip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean
+  onClick: () => void
+  children: React.ReactNode
+}) {
+  return (
+    <button
+      type="button"
+      aria-pressed={active}
+      onClick={onClick}
+      className={cn(
+        'rounded-full border px-2.5 py-1 text-[11px] font-medium transition',
+        active
+          ? 'border-accent/40 bg-accent/15 text-accent'
+          : 'border-border bg-panel-2 text-muted hover:text-text',
+      )}
+    >
+      {children}
+    </button>
+  )
+}
 
 function methodLabel(methods: Method[]): string {
   return methods
@@ -109,12 +144,16 @@ export function ImportDialog() {
   const inputRef = useRef<HTMLInputElement>(null)
   const [previews, setPreviews] = useState<ImportPreview[]>([])
   const [tab, setTab] = useState<PreviewTab>('ready')
+  const [issueType, setIssueType] = useState<IssueTypeFilter>('all')
+  const [issueKind, setIssueKind] = useState<KindFilter>('all')
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
 
   const reset = () => {
     setPreviews([])
     setTab('ready')
+    setIssueType('all')
+    setIssueKind('all')
     setBusy(false)
     setDragging(false)
     if (inputRef.current) inputRef.current.value = ''
@@ -199,7 +238,12 @@ export function ImportDialog() {
   const ready = previews.filter(isReady)
   const issues = previews.filter((preview) => !isReady(preview))
   const activeTab: PreviewTab = ready.length === 0 && issues.length > 0 ? 'issues' : tab
-  const visible = activeTab === 'ready' ? ready : issues
+  const issueTypeCounts = countIssuesByType(issues)
+  const issueKindCounts = countIssuesByKind(issues)
+  const issueKinds = KIND_ORDER.filter((kind) => (issueKindCounts[kind] ?? 0) > 0)
+  const issueFiltersActive = issueType !== 'all' || issueKind !== 'all'
+  const filteredIssues = filterIssues(issues, issueType, issueKind)
+  const visible = activeTab === 'ready' ? ready : filteredIssues
 
   const importAll = async () => {
     if (!ready.length) return
@@ -328,15 +372,69 @@ export function ImportDialog() {
                 Quitar lista
               </Button>
             </div>
+            {activeTab === 'issues' && issues.length > 0 ? (
+              <div className="space-y-1.5 rounded-xl border border-border bg-panel-2/40 px-3 py-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="mr-1 text-[11px] font-medium text-muted-2">Problema</span>
+                  <FilterChip active={issueType === 'all'} onClick={() => setIssueType('all')}>
+                    Todos ({issues.length})
+                  </FilterChip>
+                  <FilterChip active={issueType === 'error'} onClick={() => setIssueType('error')}>
+                    Error ({issueTypeCounts.error})
+                  </FilterChip>
+                  <FilterChip
+                    active={issueType === 'duplicate'}
+                    onClick={() => setIssueType('duplicate')}
+                  >
+                    Ya importado ({issueTypeCounts.duplicate})
+                  </FilterChip>
+                </div>
+                {issueKinds.length > 0 ? (
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="mr-1 text-[11px] font-medium text-muted-2">Tipo detectado</span>
+                    <FilterChip active={issueKind === 'all'} onClick={() => setIssueKind('all')}>
+                      Todos
+                    </FilterChip>
+                    {issueKinds.map((kind) => (
+                      <FilterChip
+                        key={kind}
+                        active={issueKind === kind}
+                        onClick={() => setIssueKind(kind)}
+                      >
+                        {KIND_LABEL[kind]} ({issueKindCounts[kind]})
+                      </FilterChip>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
             <div className="scrollbar-thin max-h-[46vh] space-y-2 overflow-y-auto pr-1">
               {visible.length > 0 ? (
                 visible.map((preview) => <PreviewRow key={preview.id} preview={preview} />)
               ) : (
-                <p className="rounded-xl border border-dashed border-border bg-panel-2/40 px-3 py-6 text-center text-xs text-muted">
-                  {activeTab === 'ready'
-                    ? 'Ningún fichero de la lista se va a importar.'
-                    : 'Todos los ficheros de la lista se van a importar sin problemas.'}
-                </p>
+                <div className="rounded-xl border border-dashed border-border bg-panel-2/40 px-3 py-6 text-center text-xs text-muted">
+                  {activeTab === 'ready' ? (
+                    'Ningún fichero de la lista se va a importar.'
+                  ) : issues.length === 0 ? (
+                    'Todos los ficheros de la lista se van a importar sin problemas.'
+                  ) : (
+                    <span className="inline-flex flex-wrap items-center justify-center gap-2">
+                      Ningún fichero coincide con el filtro.
+                      {issueFiltersActive ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIssueType('all')
+                            setIssueKind('all')
+                          }}
+                          className="font-medium text-accent hover:underline"
+                        >
+                          Limpiar filtros
+                        </button>
+                      ) : null}
+                    </span>
+                  )}
+                </div>
               )}
             </div>
           </div>
