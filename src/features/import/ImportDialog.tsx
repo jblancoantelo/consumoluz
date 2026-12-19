@@ -5,6 +5,8 @@ import { useRef, useState } from 'react'
 import {
   AlertTriangle,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Copy,
   ExternalLink,
   FileSpreadsheet,
@@ -149,6 +151,7 @@ export function ImportDialog() {
   const [issueKind, setIssueKind] = useState<KindFilter>('all')
   const [busy, setBusy] = useState(false)
   const [dragging, setDragging] = useState(false)
+  const [composerOpen, setComposerOpen] = useState(true)
 
   const reset = () => {
     setPreviews([])
@@ -157,6 +160,7 @@ export function ImportDialog() {
     setIssueKind('all')
     setBusy(false)
     setDragging(false)
+    setComposerOpen(true)
     if (inputRef.current) inputRef.current.value = ''
   }
 
@@ -233,6 +237,7 @@ export function ImportDialog() {
       }
       return [...current, ...ordered]
     })
+    setComposerOpen(false)
     setBusy(false)
   }
 
@@ -324,10 +329,11 @@ export function ImportDialog() {
             void handleFiles(event.dataTransfer.files)
           }}
           className={cn(
-            'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-10 text-center transition',
+            'flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-8 text-center transition md:py-10',
             dragging
               ? 'border-accent bg-accent/10'
               : 'border-border bg-panel-2/50 hover:border-accent/60 hover:bg-panel-2',
+            previews.length > 0 && !composerOpen && 'hidden md:flex',
           )}
         >
           <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-accent/10 text-accent">
@@ -352,6 +358,23 @@ export function ImportDialog() {
             }}
           />
         </div>
+
+        {previews.length > 0 ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="w-full md:hidden"
+            onClick={() => setComposerOpen((current) => !current)}
+            aria-expanded={composerOpen}
+          >
+            {composerOpen ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )}
+            {composerOpen ? 'Ocultar zona de importación' : 'Añadir más ficheros o ver instrucciones'}
+          </Button>
+        ) : null}
 
         {previews.length > 0 ? (
           <div className="space-y-2">
@@ -409,7 +432,7 @@ export function ImportDialog() {
                 ) : null}
               </div>
             ) : null}
-            <div className="scrollbar-thin max-h-[46vh] space-y-2 overflow-y-auto pr-1">
+            <div className="scrollbar-thin max-h-[60vh] space-y-2 overflow-y-auto pr-1 md:max-h-[46vh]">
               {visible.length > 0 ? (
                 visible.map((preview) => <PreviewRow key={preview.id} preview={preview} />)
               ) : (
@@ -441,7 +464,12 @@ export function ImportDialog() {
           </div>
         ) : null}
 
-        <div className="rounded-xl border border-border bg-panel-2/50 p-3 text-[11px] leading-5 text-muted">
+        <div
+          className={cn(
+            'rounded-xl border border-border bg-panel-2/50 p-3 text-[11px] leading-5 text-muted',
+            previews.length > 0 && !composerOpen && 'hidden md:block',
+          )}
+        >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p className="font-medium text-text">De dónde sacar los ficheros</p>
             <a
