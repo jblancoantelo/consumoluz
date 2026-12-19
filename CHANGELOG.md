@@ -5,14 +5,14 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 ## [2026-12-19]
 
 ### Añadido
-- En la importación, indicador de progreso con porcentaje y contador **X de X** tanto al analizar los ficheros seleccionados como al importarlos, con barra de progreso y texto en el botón **Importar**.
+- En la importación, indicador de progreso con porcentaje y contador **X de X** tanto al analizar los ficheros seleccionados como al importarlos: porcentaje también en el botón **Importar**, nombre del fichero que se está procesando y barra de progreso. Durante la importación, la lista de **Se importarán** marca cada fichero como pendiente, **Importando** o **Importado**, y se repinta entre fichero y fichero aunque sean muchos.
 - En la pestaña **Con problemas** de la modal **Importar consumos**, filtros por tipo de problema (**Error** o **Ya importado**) y por tipo de fichero detectado (**Día**, **Semana**, **Mes** o **Rango horario**), con el contador de cada opción y un botón para limpiar los filtros.
 - En la zona de importación, enlace al **área privada de UFD** (`https://areaprivada.ufd.es`) e instrucciones de dónde sacar los exports y qué formatos se admiten: **Día** (horario, método Real), **Semana** y **Mes** (totales diarios, método Estimado) y **Rango horario** (detalle horario de varios días), en `.xlsx` o `.zip`.
 - En **Configuración**, apartado **Privacidad y datos**, enlace al repositorio del código fuente (`github.com/jblancoantelo/consumoluz`, AGPL-3.0-only) para poder auditarlo.
 
 ### Cambiado
 - En móvil, tras analizar los ficheros, la modal **Importar consumos** pliega automáticamente la zona de subida y las instrucciones para dar prioridad a la lista de **Se importarán** y **Con problemas**; se puede volver a desplegar con el botón **Añadir más ficheros o ver instrucciones**. En escritorio se mantiene igual.
-- Versión **0.4.11**.
+- Versión **0.4.12**.
 
 ### Corregido
 - La modal **Importar consumos** ya no se cierra al pulsar fuera de ella ni con la tecla Escape; solo se cierra con la **X**, con **Cancelar** o tras completar la importación, para no perder por accidente la lista de ficheros analizados.

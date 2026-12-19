@@ -27,6 +27,7 @@ import {
   type IssueTypeFilter,
   type KindFilter,
 } from './filters'
+import { fileImportPhase, nextFrame, percentOf, type FileImportPhase } from './progress'
 
 const KIND_LABEL: Record<FileKind, string> = {
   day: 'Día',
@@ -43,6 +44,8 @@ interface ImportProgress {
   phase: ProgressPhase
   current: number
   total: number
+  /** Fichero que se está procesando ahora mismo, para dar contexto si hay muchos. */
+  fileName?: string
 }
 
 const PHASE_LABEL: Record<ProgressPhase, string> = {
@@ -85,13 +88,15 @@ function methodLabel(methods: Method[]): string {
 }
 
 function ProgressPanel({ progress }: { progress: ImportProgress }) {
-  const percent = progress.total > 0 ? Math.round((progress.current / progress.total) * 100) : 0
+  const percent = percentOf(progress.current, progress.total)
   return (
     <div
       role="progressbar"
       aria-valuemin={0}
-      aria-valuemax={progress.total}
-      aria-valuenow={progress.current}
+      aria-valuemax={100}
+      aria-valuenow={percent}
+      aria-valuetext={`${percent} %, ${progress.current} de ${progress.total}`}
+      aria-live="polite"
       aria-label={`${PHASE_LABEL[progress.phase]}: ${progress.current} de ${progress.total}`}
       className="rounded-xl border border-accent/30 bg-accent/5 p-3"
     >
@@ -99,14 +104,19 @@ function ProgressPanel({ progress }: { progress: ImportProgress }) {
         <span className="font-medium text-text">
           {PHASE_LABEL[progress.phase]}… {progress.current} de {progress.total}
         </span>
-        <span className="tabular-nums text-accent">{percent} %</span>
+        <span className="tabular-nums font-medium text-accent">{percent} %</span>
       </div>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-panel-2">
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-panel-2" aria-hidden="true">
         <div
           className="h-full rounded-full bg-accent transition-[width] duration-200"
           style={{ width: `${percent}%` }}
         />
       </div>
+      {progress.fileName ? (
+        <p className="mt-1.5 truncate text-[11px] text-muted-2" title={progress.fileName}>
+          {progress.fileName}
+        </p>
+      ) : null}
     </div>
   )
 }
@@ -115,11 +125,18 @@ function isReady(preview: ImportPreview): boolean {
   return preview.status === 'ready' && Boolean(preview.parsed)
 }
 
-function PreviewRow({ preview }: { preview: ImportPreview }) {
+function PreviewRow({
+  preview,
+  phase,
+}: {
+  preview: ImportPreview
+  phase?: FileImportPhase | null
+}) {
   return (
     <div
       className={cn(
-        'rounded-xl border p-3',
+        'rounded-xl border p-3 transition-opacity',
+        phase === 'pending' && 'opacity-60',
         preview.status === 'error'
           ? 'border-danger/30 bg-danger/5'
           : preview.status === 'duplicate'
@@ -139,9 +156,19 @@ function PreviewRow({ preview }: { preview: ImportPreview }) {
               </Badge>
             ) : null}
             {preview.status === 'ready' ? (
-              <Badge variant="success">
-                <CheckCircle2 className="h-3 w-3" /> Se importará
-              </Badge>
+              phase === 'done' ? (
+                <Badge variant="success">
+                  <CheckCircle2 className="h-3 w-3" /> Importado
+                </Badge>
+              ) : phase === 'importing' ? (
+                <Badge variant="accent">
+                  <Loader2 className="h-3 w-3 animate-spin" /> Importando
+                </Badge>
+              ) : (
+                <Badge variant="success">
+                  <CheckCircle2 className="h-3 w-3" /> Se importará
+                </Badge>
+              )
             ) : null}
             {preview.status === 'error' ? (
               <Badge variant="danger">
@@ -191,6 +218,8 @@ export function ImportDialog() {
   const [issueKind, setIssueKind] = useState<KindFilter>('all')
   const [busy, setBusy] = useState(false)
   const [progress, setProgress] = useState<ImportProgress | null>(null)
+  const [importedIds, setImportedIds] = useState<Set<string>>(() => new Set())
+  const [activeImportId, setActiveImportId] = useState<string | null>(null)
   const [dragging, setDragging] = useState(false)
   const [composerOpen, setComposerOpen] = useState(true)
 
@@ -201,6 +230,8 @@ export function ImportDialog() {
     setIssueKind('all')
     setBusy(false)
     setProgress(null)
+    setImportedIds(new Set())
+    setActiveImportId(null)
     setDragging(false)
     setComposerOpen(true)
     if (inputRef.current) inputRef.current.value = ''
@@ -217,11 +248,13 @@ export function ImportDialog() {
     const next: ImportPreview[] = []
     for (const file of files) {
       try {
+        setProgress({ phase: 'analyzing', current: done, total, fileName: file.name })
         const entries = await expandFile(file)
         total += entries.length - 1
         report()
         for (const entry of entries) {
           try {
+            setProgress({ phase: 'analyzing', current: done, total, fileName: entry.name })
             const parsed = await parseFileBuffer(entry.buffer, entry.name)
             const duplicate = await hasImportHash(entry.hash, parsed.contentHash)
             next.push({
@@ -307,14 +340,35 @@ export function ImportDialog() {
   const importAll = async () => {
     if (!ready.length) return
     setBusy(true)
+    setImportedIds(new Set())
+    setActiveImportId(null)
     setProgress({ phase: 'importing', current: 0, total: ready.length })
     let imported = 0
     try {
       for (const preview of ready) {
         if (!preview.parsed) continue
+        setActiveImportId(preview.id)
+        setProgress({
+          phase: 'importing',
+          current: imported,
+          total: ready.length,
+          fileName: preview.fileName,
+        })
+        // Deja pintar el avance antes de escribir el siguiente fichero en IndexedDB.
+        await nextFrame()
         await addImport(preview.parsed, preview.fileHash)
         imported += 1
-        setProgress({ phase: 'importing', current: imported, total: ready.length })
+        setImportedIds((current) => {
+          const next = new Set(current)
+          next.add(preview.id)
+          return next
+        })
+        setProgress({
+          phase: 'importing',
+          current: imported,
+          total: ready.length,
+          fileName: preview.fileName,
+        })
       }
       showToast(
         `${plural(imported, 'fichero importado', 'ficheros importados')}. Los datos ya están disponibles en las vistas.`,
@@ -326,9 +380,13 @@ export function ImportDialog() {
       showToast(error instanceof Error ? error.message : 'No se pudo importar', 'error')
     } finally {
       setProgress(null)
+      setActiveImportId(null)
       setBusy(false)
     }
   }
+
+  const progressPercent = progress ? percentOf(progress.current, progress.total) : 0
+  const importing = progress?.phase === 'importing'
 
   return (
     <Modal
@@ -362,7 +420,7 @@ export function ImportDialog() {
             <Button variant="primary" onClick={importAll} disabled={!ready.length || busy}>
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileUp className="h-4 w-4" />}
               {progress
-                ? `${progress.phase === 'importing' ? 'Importando' : 'Analizando'} ${progress.current} de ${progress.total}`
+                ? `${progress.phase === 'importing' ? 'Importando' : 'Analizando'} ${progress.current}/${progress.total} · ${progressPercent} %`
                 : `Importar ${ready.length || ''}`}
             </Button>
           </div>
@@ -495,7 +553,22 @@ export function ImportDialog() {
             ) : null}
             <div className="scrollbar-thin max-h-[60vh] space-y-2 overflow-y-auto pr-1 md:max-h-[46vh]">
               {visible.length > 0 ? (
-                visible.map((preview) => <PreviewRow key={preview.id} preview={preview} />)
+                visible.map((preview) => (
+                  <PreviewRow
+                    key={preview.id}
+                    preview={preview}
+                    phase={
+                      activeTab === 'ready'
+                        ? fileImportPhase({
+                            importing: importing,
+                            done: importedIds,
+                            activeId: activeImportId,
+                            id: preview.id,
+                          })
+                        : null
+                    }
+                  />
+                ))
               ) : (
                 <div className="rounded-xl border border-dashed border-border bg-panel-2/40 px-3 py-6 text-center text-xs text-muted">
                   {activeTab === 'ready' ? (
