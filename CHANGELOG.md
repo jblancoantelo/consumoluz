@@ -1,48 +1,91 @@
 # Changelog
 
-Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas por fecha, de la más reciente a la más antigua.
+Todos los cambios relevantes de **Consumo Luz**. Hay una entrada por cada commit integrado en `main`, ordenadas de la más reciente a la más antigua.
 
-## [2026-12-19]
+## [2026-12-20] — 46b25af
 
-### Añadido
-- En la importación, indicador de progreso con porcentaje y contador **X de X** tanto al analizar los ficheros seleccionados como al importarlos: porcentaje también en el botón **Importar**, nombre del fichero que se está procesando y barra de progreso. Durante la importación, la lista de **Se importarán** marca cada fichero como pendiente, **Importando** o **Importado**, y se repinta entre fichero y fichero aunque sean muchos.
-- En la pestaña **Con problemas** de la modal **Importar consumos**, filtros por tipo de problema (**Error** o **Ya importado**) y por tipo de fichero detectado (**Día**, **Semana**, **Mes** o **Rango horario**), con el contador de cada opción y un botón para limpiar los filtros.
-- En la zona de importación, enlace al **área privada de UFD** (`https://areaprivada.ufd.es`) e instrucciones de dónde sacar los exports y qué formatos se admiten: **Día** (horario, método Real), **Semana** y **Mes** (totales diarios, método Estimado) y **Rango horario** (detalle horario de varios días), en `.xlsx` o `.zip`.
-- En **Configuración**, apartado **Privacidad y datos**, enlace al repositorio del código fuente (`github.com/jblancoantelo/consumoluz`, AGPL-3.0-only) para poder auditarlo.
+### Cambiado
+- Documentación de la exportación de consumos de UFD en `docs/exportacion-ufd.md`.
+- Versión **0.4.13**.
+
+## [2026-12-19] — 481c249
 
 ### Cambiado
 - En la modal **Importar consumos**, la información de **De dónde sacar los ficheros** (instrucciones, formatos admitidos y columnas necesarias) aparece plegada por defecto y se despliega al pulsar el título.
-- En móvil, tras analizar los ficheros, la modal **Importar consumos** pliega automáticamente la zona de subida y las instrucciones para dar prioridad a la lista de **Se importarán** y **Con problemas**; se puede volver a desplegar con el botón **Añadir más ficheros o ver instrucciones**. En escritorio se mantiene igual.
-- Versión **0.4.13**.
+- Versión **0.4.12**.
+
+## [2026-12-19] — 893bd77
+
+### Añadido
+- Durante la importación, la lista de **Se importarán** marca cada fichero como pendiente, **Importando** o **Importado**, y se repinta entre fichero y fichero aunque sean muchos. El panel de progreso muestra el porcentaje, el contador **X de X** y el nombre del fichero que se está procesando.
+- Versión **0.4.11**.
+
+## [2026-12-19] — cb3819d
+
+### Añadido
+- En **Configuración**, apartado **Privacidad y datos**, enlace al repositorio del código fuente (`github.com/jblancoantelo/consumoluz`, AGPL-3.0-only) para poder auditarlo.
+- Versión **0.4.10**.
+
+## [2026-12-19] — fba00ea
+
+### Añadido
+- Indicador de progreso con porcentaje y contador **X de X** al analizar los ficheros seleccionados y al importarlos, con barra de progreso.
+- Versión **0.4.9**.
+
+## [2026-12-19] — 3f67b6b
 
 ### Corregido
 - La modal **Importar consumos** ya no se cierra al pulsar fuera de ella ni con la tecla Escape; solo se cierra con la **X**, con **Cancelar** o tras completar la importación, para no perder por accidente la lista de ficheros analizados.
+- Versión **0.4.8**.
 
-## [2026-12-18]
+## [2026-12-19] — 7fd1b23
+
+### Cambiado
+- En móvil, tras analizar los ficheros, la modal **Importar consumos** pliega automáticamente la zona de subida y las instrucciones para dar prioridad a la lista de **Se importarán** y **Con problemas**; se puede volver a desplegar con el botón **Añadir más ficheros o ver instrucciones**. En escritorio se mantiene igual.
+- Versión **0.4.7**.
+
+## [2026-12-19] — 11d4a7e
+
+### Añadido
+- En la zona de importación, enlace al **área privada de UFD** (`https://areaprivada.ufd.es`) e instrucciones de dónde sacar los exports y qué formatos se admiten: **Día** (horario, método Real), **Semana** y **Mes** (totales diarios, método Estimado) y **Rango horario** (detalle horario de varios días), en `.xlsx` o `.zip`.
+- Versión **0.4.6**.
+
+## [2026-12-19] — b94bf74
+
+### Añadido
+- En la pestaña **Con problemas** de la modal **Importar consumos**, filtros por tipo de problema (**Error** o **Ya importado**) y por tipo de fichero detectado (**Día**, **Semana**, **Mes** o **Rango horario**), con el contador de cada opción y un botón para limpiar los filtros.
+- Versión **0.4.5**.
+
+## [2026-12-18] — f623a7f
 
 ### Corregido
 - La importación reconoce la cabecera **«Consumo kWh»** (sin paréntesis) que UFD incluye ahora en los Excel horarios, además de la anterior **«Consumo (kWh)»**. Antes esos ficheros fallaban con «No se reconoce la cabecera del Excel».
 - El día de cambio a horario de verano (último domingo de marzo, con 23 horas horarias) se considera completo y ya no avisa de «Día incompleto: 23 de 24 horas».
-- Versión **0.4.5**.
+- Versión **0.4.4**.
 
-## [2026-12-16]
+## [2026-12-17] — 0333f90
+
+### Cambiado
+- El historial de cambios de **Configuración** agrupa las notas por versión e interpreta el formato de Markdown: muestra las negritas, el código y los enlaces en lugar de los asteriscos y las comillas invertidas.
+- Los cambios de la versión actual en **Configuración** se muestran plegados por defecto para ahorrar espacio vertical.
+- Versión **0.4.3**.
+
+## [2026-12-16] — f2571dc
 
 ### Añadido
 - Filtro rápido de periodo con combo (**Último mes** por defecto, **Último trimestre**, **Último semestre**, **Último año** y **Personalizado**), calculado desde la fecha más reciente con datos y colocado delante de las fechas. Los dos selectores de fecha van juntos, sin las etiquetas «Desde» y «Hasta».
 
 ### Cambiado
 - Los botones de preset de **Evolución** limpian el periodo rápido para no mezclarse con él; los filtros guardados de versiones anteriores se migran al nuevo formato.
-- Los cambios de la versión actual en **Configuración** se muestran plegados por defecto para ahorrar espacio vertical.
-- El historial de cambios interpreta el formato de Markdown: muestra las negritas, el código y los enlaces en lugar de los asteriscos y las comillas invertidas.
-- Versión **0.4.4**.
+- Versión **0.4.2**.
 
-## [2026-12-16]
+## [2026-12-16] — 06b82bb
 
 ### Añadido
 - En **Configuración**, junto a la versión instalada se muestran los cambios de la versión actual, extraídos de `CHANGELOG.md`, y un botón para abrir el historial completo ordenado de más reciente a más antiguo.
-- Versión **0.4.3**.
+- Versión **0.4.1**.
 
-## [2026-12-16]
+## [2026-12-16] — 6b4aa7f
 
 ### Añadido
 - Filtros rápidos de fecha en la barra de filtros: **Último mes**, **Último trimestre**, **Último semestre** y **Último año**, calculados desde la fecha más reciente con datos.
@@ -50,42 +93,57 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 ### Cambiado
 - La barra de filtros ya no muestra el selector de **CUPS**; el rango de fechas y el modo de series siguen disponibles.
 - El botón **Limpiar filtros** se muestra como icono de papelera para ocupar menos espacio.
-- Versión **0.4.2**.
+- Versión **0.4.0**.
 
-## [2026-12-16]
+## [2026-12-16] — 24884b0
 
 ### Añadido
 - En la modal de **Importar consumos**, la lista de ficheros detectados se separa en dos pestañas con su contador: **Se importarán** (los que se cargarán al pulsar el botón) y **Con problemas** (duplicados ya importados y ficheros con error de lectura). Si no queda ningún fichero importable, se abre directamente la pestaña de problemas.
-- Versión **0.4.1**.
+- Versión **0.3.2**.
 
-## [2026-12-16]
+## [2026-12-16] — c679283
 
 ### Añadido
 - En **Datos**, la lista de importaciones se agrupa por mes del periodo del fichero en secciones plegables, plegadas por defecto, con el número de ficheros, filas, observaciones y avisos de cada mes. Se puede desplegar o plegar todo de una vez.
-- Versión **0.4.0**.
+- Versión **0.3.1**.
 
-## [2026-12-16]
+## [2026-12-16] — 13e8539
 
 ### Añadido
 - En **Real vs contabilizado**, el detalle diario se agrupa por mes natural en secciones plegables, plegadas por defecto, con el total de días, el real, el totalizado y la diferencia de cada mes. Se puede desplegar o plegar todo de una vez.
 - Versión **0.3.0**.
 
-## [2026-12-16]
+## [2026-12-16] — 9c54add
 
 ### Corregido
 - Las gráficas vuelven a ajustarse al ancho disponible al rotar el móvil varias veces (horizontal → vertical → horizontal): se evita que las tarjetas dentro de rejillas queden bloqueadas por el ancho del canvas y se reintenta el redimensionado cuando el viewport móvil termina de estabilizarse, con pruebas unitarias.
-- Versión **0.2.2**.
+- Versión **0.2.5**.
 
-## [2026-12-16]
-
-### Añadido
-- La barra de filtros de la cabecera se oculta al hacer scroll hacia abajo y vuelve a mostrarse al subir, para dejar más espacio al contenido. El título y los botones de la cabecera siguen siempre visibles.
+## [2026-12-16] — 5307c13
 
 ### Corregido
 - La barra de filtros ya no parpadea al bajar un poco: el ajuste de posición que hace el navegador al colapsar la cabecera se confundía con un scroll hacia arriba y provocaba un bucle. Ahora se ignora durante la transición y se re-sincroniza después, con pruebas unitarias.
+- Versión **0.2.4**.
+
+## [2026-12-16] — d973b51
+
+### Cambiado
+- Guía `AGENTS.md` para agentes de IA y `README.md` sin detalles técnicos de implementación.
+- Versión **0.2.3**.
+
+## [2026-12-16] — aec2419
+
+### Añadido
+- La barra de filtros de la cabecera se oculta al hacer scroll hacia abajo y vuelve a mostrarse al subir, para dejar más espacio al contenido. El título y los botones de la cabecera siguen siempre visibles.
+- Versión **0.2.2**.
+
+## [2026-12-05] — 41c157a
+
+### Cambiado
+- Enlace a UFD en `README.md`.
 - Versión **0.2.1**.
 
-## [2026-12-05]
+## [2026-12-05] — 97c43ac
 
 ### Añadido
 - **Versionado y actualizaciones**: la versión de `package.json` se inyecta en la app junto con la fecha de compilación, el build publica `version.json` y en **Configuración** se muestra la versión instalada, se busca una versión nueva y se descarga cuando el usuario quiere.
@@ -97,26 +155,66 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 - El service worker ya no se actualiza solo: queda en espera y la app avisa con un banner y desde **Configuración**, para no recargar mientras se está trabajando.
 - Versión **0.2.0**.
 
-## [2026-12-04]
+## [2026-12-04] — 5090067
+
+### Cambiado
+- Los workflows de GitHub Actions usan las últimas versiones de las actions.
+- Versión **0.1.9**.
+
+## [2026-12-04] — c277ba7
+
+### Añadido
+- Integración continua con GitHub Actions (`.github/workflows/ci.yml`): instalación reproducible con `npm ci`, comprobación de tipos, compilación y todas las pruebas en cada push a `main` y en cada pull request, con caché de npm.
+- Insignia del estado de CI en el `README.md` y comprobaciones obligatorias para fusionar pull requests en `main`.
+
+### Cambiado
+- El despliegue en GitHub Pages ya no se lanza directamente con el push: espera a que la integración continua termine correctamente y publica ese mismo commit. Si las pruebas o la compilación fallan, el sitio conserva la última versión buena.
+- Versión **0.1.8**.
+
+## [2026-12-04] — c5b51ab
 
 ### Añadido
 - Suite legal completa: licencia declarada como **AGPL-3.0-only** (`package.json`), `NOTICE` con el titular y las licencias de terceros, `CONTRIBUTING.md`, CLA v1.0 (`docs/legal/CLA.md`), registro de firmas y guía de marca.
 - Cabeceras SPDX en todos los ficheros de `src/`, `vite.config.ts` y `scripts/verify-exports.ts`.
 - Enlace «Código fuente (AGPLv3)» en la barra lateral para cumplir la cláusula 13 de la AGPL.
 - Sección **Licencia** en el `README.md`.
-- **Zoom por selección** en las gráficas con eje de fechas: el botón de selección de la caja de herramientas activa el modo, se arrastra sobre la zona que se quiere ampliar y la vista se ajusta a ese rango. La herramienta se desactiva sola al soltar, para que el ratón vuelva a mostrar los tooltips, y el botón de limpiar quita la selección.
-- Integración continua con GitHub Actions (`.github/workflows/ci.yml`): instalación reproducible con `npm ci`, comprobación de tipos, compilación y todas las pruebas en cada push a `main` y en cada pull request, con caché de npm.
-- Insignia del estado de CI en el `README.md` y comprobaciones obligatorias para fusionar pull requests en `main`.
+- Versión **0.1.7**.
 
-### Cambiado
-- El despliegue en GitHub Pages ya no se lanza directamente con el push: espera a que la integración continua termine correctamente y publica ese mismo commit. Si las pruebas o la compilación fallan, el sitio conserva la última versión buena.
+## [2026-12-04] — 4d4fe44
+
+### Añadido
+- **Zoom por selección** en las gráficas con eje de fechas: el botón de selección de la caja de herramientas activa el modo, se arrastra sobre la zona que se quiere ampliar y la vista se ajusta a ese rango. La herramienta se desactiva sola al soltar, para que el ratón vuelva a mostrar los tooltips, y el botón de limpiar quita la selección.
+- Versión **0.1.6**.
+
+## [2026-12-04] — e831a30
 
 ### Corregido
 - El filtro por CUPS se aplica ahora a las observaciones antes de consolidar los días. Antes, si había varios suministros, un día podía quedar atribuido a un CUPS e incluir el consumo de los demás; ahora cada CUPS se analiza por separado y la opción **Todos** sigue sumando el conjunto.
-- En los tooltips de las gráficas, los días sin dato ya no se muestran como `0,00 kWh`: aparecen como `—` para no confundirlos con un consumo cero.
-- Versión **0.1.0**.
+- Versión **0.1.5**.
 
-## [2026-12-03] — Primera versión
+## [2026-12-03] — 4e07707
+
+### Cambiado
+- `CHANGELOG.md` queda con una única entrada de la primera versión, sin secciones de cambios.
+- Versión **0.1.4**.
+
+## [2026-12-03] — d80a2fb
+
+### Cambiado
+- `README.md` incluye el enlace a la app publicada en GitHub Pages.
+- Versión **0.1.3**.
+
+## [2026-12-03] — da7a640
+
+### Añadido
+- Despliegue automático en GitHub Pages con `.github/workflows/deploy-pages.yml` en cada push a `main`.
+- `CHANGELOG.md` con el historial de cambios.
+
+### Cambiado
+- Base de Vite configurable con `VITE_BASE` (`/` en local y `/consumoluz/` en GitHub Pages), manifiesto con `start_url` y `scope` relativos e iconos del HTML con rutas relativas.
+- Versión **0.1.2**.
+
+## [2026-12-03] — b39bc70
 
 ### Añadido
 - Aplicación local-first para importar y analizar los exports de consumo eléctrico de UFD.
@@ -135,16 +233,15 @@ Todos los cambios relevantes de **Consumo Luz**. Las entradas están ordenadas p
 - PWA instalable con precache del shell, actualización automática y manifiesto en español.
 - Lectura de Excel con `read-excel-file`, sin dependencias con vulnerabilidades altas conocidas.
 - Carga diferida de las diez vistas con `React.lazy` y `Suspense`; ECharts se agrupa en un chunk compartido y el principal ronda los 146 kB gzip.
-- Base de Vite configurable con `VITE_BASE` (`/` en local y `/consumoluz/` en GitHub Pages), manifiesto con `start_url` y `scope` relativos e iconos del HTML con rutas relativas.
-- Despliegue automático en GitHub Pages con `.github/workflows/deploy-pages.yml` en cada push a `main`.
 - Lanzador `abrir-app.cmd` para compilar si hace falta y abrir la app en el navegador con doble clic.
 - Scripts de apoyo `scripts/verify-exports.ts` (verificación de solo lectura contra los exports reales) y `scripts/probe-excel.mjs` (volcado de las primeras filas de un Excel).
 - Pruebas con Vitest para el parser y la analítica (15 pruebas).
-- `README.md` con funcionalidad, puesta en marcha, estructura, privacidad y notas sobre los exports de UFD, y `CHANGELOG.md` con el historial de cambios.
+- `README.md` con funcionalidad, puesta en marcha, estructura, privacidad y notas sobre los exports de UFD.
 - Textos de la interfaz con singular y plural correctos (`1 día` / `25 días`, `1 fichero importado` / `11 ficheros importados`).
-- Versión **0.1.0**.
+- Versión **0.1.1**.
 
-## [2026-11-28]
+## [2026-11-28] — Primera versión (c4d1392)
 
 ### Añadido
-- Commit inicial del proyecto con la licencia y un `README.md` mínimo.
+- Commit inicial del proyecto con la licencia AGPL-3.0-only y un `README.md` mínimo.
+- Versión **0.1.0**.

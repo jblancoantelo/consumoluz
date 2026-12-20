@@ -45,7 +45,7 @@ Antes de dar un cambio por terminado, ejecuta siempre `npm run build` y `npm tes
    ```
 3. **TypeScript estricto:** sin errores de tipos (`npm run build`).
 4. **Tests:** una PR con tests rojos no se revisa. Añade o actualiza tests en `*.test.ts` junto al módulo afectado.
-5. **Versión y changelog:** si el cambio es visible para el usuario, ejecuta `npm run bump patch|minor|major` (no edites `package.json`/`package-lock.json` a mano) y anota la entrada en `CHANGELOG.md` (fechas `YYYY-MM-DD`, secciones `Añadido`/`Cambiado`/`Corregido`). Actualiza también `README.md` si aplica.
+5. **Versión y changelog (no acumulativo):** cada commit que llegue a `main`, sea del tipo que sea (`feat`, `fix`, `docs`, `chore`, `ci`...), tiene **su propia entrada** en `CHANGELOG.md` con su fecha (`YYYY-MM-DD`), sus secciones (`Añadido`/`Cambiado`/`Corregido`) y su propia versión (`- Versión **x.y.z**.`). No se acumulan varios commits en una misma entrada ni se reutiliza la versión de otro commit, y nunca se deja una versión sin su entrada. Ejecuta `npm run bump patch|minor|major` en cada commit (no edites `package.json`/`package-lock.json` a mano): `patch` si no es visible para el usuario, `minor`/`major` si lo es. Actualiza también `README.md` si aplica.
 6. **Dependencias:** evita añadir librerías nuevas sin justificarlas.
 7. **No rompas la PWA:** si cambias assets o el manifiesto, comprueba que el build genera el Service Worker y que la app funciona offline.
 8. **Sin datos reales en el repo:** `.gitignore` ignora `exports/`, `*.xlsx` y `*.xls`. No subas exports reales ni JSON de copias de seguridad.
