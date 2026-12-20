@@ -2,6 +2,18 @@
 
 Todos los cambios relevantes de **Consumo Luz**. Hay una entrada por cada commit integrado en `main`, ordenadas de la más reciente a la más antigua.
 
+## [2026-12-20]
+
+### Cambiado
+- Cada commit a `main` tiene su propia versión publicada: se añade la entrada **0.4.14** que faltaba para el commit `8bbf09a` (la rama `main` está protegida y no admite reescribir el historial) y se sube la versión a **0.4.15**.
+- Versión **0.4.15**.
+
+## [2026-12-20] — 8bbf09a
+
+### Cambiado
+- `CHANGELOG.md` pasa a tener una entrada por cada commit integrado en `main`, con su propia versión, y `AGENTS.md` recoge la regla de que el changelog no se acumula: cada commit a `main` (de cualquier tipo) lleva su entrada y su versión porque es lo que se publica al usuario.
+- Versión **0.4.14**.
+
 ## [2026-12-20] — 46b25af
 
 ### Cambiado
