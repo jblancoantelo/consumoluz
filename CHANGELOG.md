@@ -4,6 +4,12 @@ Todos los cambios relevantes de **Consumo Luz**. Hay una entrada por cada commit
 
 ## [2026-12-20]
 
+### Añadido
+- Sección **Capturas** en `README.md` con pantallazos de las principales vistas (Resumen, Evolución, Perfil horario, Días de la semana, Calendario, Reparto, Real vs totalizado, Avisos, Datos y Configuración) generados con datos simulados en `docs/screenshots/`.
+- Versión **0.4.17**.
+
+## [2026-12-20]
+
 ### Cambiado
 - `docs/exportacion-ufd.md` recoge el estado final de la exportación: **415 ficheros** descargados de UFD (12 meses, 51 semanas y 352 días), las correcciones de `2026-10-18` y `2026-02-18`, los 28 días que UFD entrega como estimados (10/02–09/03) y los pendientes de publicar.
 - Versión **0.4.16**.

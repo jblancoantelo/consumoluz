@@ -43,6 +43,30 @@ Consulta el [CHANGELOG.md](CHANGELOG.md) para ver la evolución del proyecto.
 - **PWA** instalable y con shell offline.
 - **Versión y actualizaciones**: en Configuración se muestra la versión instalada y su fecha de compilación, se puede buscar una versión nueva y descargarla con un botón. Cuando el service worker detecta una compilación nueva aparece un aviso; nada se recarga hasta que el usuario lo decide.
 
+## Capturas
+
+Las imágenes usan datos simulados y se generan con la propia aplicación.
+
+| Resumen | Evolución |
+| --- | --- |
+| ![Resumen](docs/screenshots/dashboard.png) | ![Evolución](docs/screenshots/evolution.png) |
+
+| Perfil horario | Días de la semana |
+| --- | --- |
+| ![Perfil horario](docs/screenshots/hourly.png) | ![Días de la semana](docs/screenshots/weekday.png) |
+
+| Calendario | Reparto |
+| --- | --- |
+| ![Calendario](docs/screenshots/calendar.png) | ![Reparto](docs/screenshots/breakdown.png) |
+
+| Real vs totalizado | Avisos |
+| --- | --- |
+| ![Real vs totalizado](docs/screenshots/comparison.png) | ![Avisos](docs/screenshots/alerts.png) |
+
+| Datos | Configuración |
+| --- | --- |
+| ![Datos](docs/screenshots/data.png) | ![Configuración](docs/screenshots/settings.png) |
+
 ## Puesta en marcha
 
 Requisitos: Node.js 20 o superior.
