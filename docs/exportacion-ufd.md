@@ -89,8 +89,14 @@ de la aplicación):
   - `Error técnico (2001)` en todas las consultas: incidencia del backend de
     consumos de UFD (no de la sesión; `supplypoints` seguía respondiendo 200).
     Se espera y se reintenta.
-  - «No existen datos en el periodo solicitado»: el día aún no está publicado
-    (suele aparecer con uno o dos días de retraso). Se deja la tarea pendiente.
+  - «No existen datos en el periodo solicitado»: el día aún no está publicado.
+    Se deja la tarea pendiente para más adelante.
+  - El cambio de modo (Mes/Semana/Día) puede tardar más de diez segundos en
+    reflejarse en la interfaz; hay que esperar a que la clase `active` cambie
+    antes de abrir el selector de fecha, no basta con esperar un tiempo fijo.
+  - La navegación entre páginas del área privada (por ejemplo, a `/dashboard`)
+    puede disparar el CAPTCHA de Radware (`validate.perfdrive.com`). Se resuelve
+    a mano en la ventana y no se insiste automáticamente.
   - El MCP de Playwright puede reiniciarse y dejar la pestaña en blanco: se
     pierde la sesión (está en `sessionStorage`) y hay que pedir al usuario que
     vuelva a iniciar sesión. **No se recarga la página** mientras haya sesión.
@@ -113,7 +119,15 @@ de la aplicación):
 
 ## 5. Estado y pendientes
 
-- Descargados de UFD: 12 meses, 51 semanas y 351 días (01/01–17/12/2026).
-- Correcciones hechas: `2026-10-18.xlsx` re-exportado con el 18/10 real.
-- Falta re-exportar `2026-02-18.xlsx` (quedó con el contenido del 16/12) y
-  descargar los días que UFD publique más adelante (`2026-12-18` y siguientes).
+- Descargados de UFD: **415 ficheros** (12 meses, 51 semanas y 352 días,
+  del 01/01 al 18/12/2026). Sin duplicados por contenido, sin conflictos y sin
+  desviaciones según `npm run verify:exports`.
+- Correcciones hechas: `2026-10-18.xlsx` y `2026-02-18.xlsx` se re-exportaron
+  tras detectar que contenían, respectivamente, el 19/10 y el 16/12.
+- En el periodo **10/02–09/03** UFD no tiene lectura real del contador y sus
+  exports horarios vienen con método **Estimado**: son datos auténticos de UFD
+  y la aplicación los trata como estimados, no como reales.
+- El mes de diciembre y la semana en curso se han re-exportado para incluir los
+  días publicados hasta el 18/12.
+- Pendiente: los días que UFD vaya publicando con retraso (`2026-12-19` en
+  adelante). UFD suele tardar uno o dos días en ofrecerlos.
