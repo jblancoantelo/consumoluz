@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de **Consumo Luz**. Hay una entrada por cada commit integrado en `main`, ordenadas de la más reciente a la más antigua.
 
+## [2026-12-21]
+
+### Cambiado
+- `docs/exportacion-ufd.md` actualiza el estado de la exportación tras ampliar el rango hasta el 01/10/2025: **524 ficheros** de UFD (15 meses, 64 semanas y 445 días, del 29/09/2025 al 19/12/2026), la corrección de `2026-12-19` y los pendientes de publicar.
+- Versión **0.4.18**.
+
 ## [2026-12-20]
 
 ### Añadido

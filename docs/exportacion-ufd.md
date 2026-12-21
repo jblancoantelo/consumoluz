@@ -1,4 +1,4 @@
-# Exportación de los consumos de 2026 desde la web de UFD
+# Exportación de los consumos desde la web de UFD (octubre 2025 – diciembre 2026)
 
 Este documento describe el procedimiento seguido para conseguir los exports
 originales de consumo eléctrico de UFD (ficheros `.xlsx` de día, semana y mes)
@@ -119,15 +119,17 @@ de la aplicación):
 
 ## 5. Estado y pendientes
 
-- Descargados de UFD: **415 ficheros** (12 meses, 51 semanas y 352 días,
-  del 01/01 al 18/12/2026). Sin duplicados por contenido, sin conflictos y sin
-  desviaciones según `npm run verify:exports`.
-- Correcciones hechas: `2026-10-18.xlsx` y `2026-02-18.xlsx` se re-exportaron
-  tras detectar que contenían, respectivamente, el 19/10 y el 16/12.
-- En el periodo **10/02–09/03** UFD no tiene lectura real del contador y sus
-  exports horarios vienen con método **Estimado**: son datos auténticos de UFD
-  y la aplicación los trata como estimados, no como reales.
-- El mes de diciembre y la semana en curso se han re-exportado para incluir los
-  días publicados hasta el 18/12.
-- Pendiente: los días que UFD vaya publicando con retraso (`2026-12-19` en
+- Descargados de UFD: **524 ficheros** (15 meses, 64 semanas y 445 días), que
+  cubren del **29/09/2025 al 19/12/2026**. Los días van del 01/10/2025 al
+  19/12/2026; la primera semana (`2025-10 sem 1`, 29/09–05/10/2025) incluye el
+  29 y 30 de septiembre por ser la semana natural que contiene el 1 de octubre.
+- Sin duplicados por contenido, sin conflictos y sin desviaciones según
+  `npm run verify:exports` (11.573 observaciones).
+- Correcciones hechas: `2026-10-18.xlsx`, `2026-02-18.xlsx` y `2026-12-19.xlsx`
+  se re-exportaron tras detectar que contenían, respectivamente, el 19/10, el
+  16/12 y el 18/12.
+- En el periodo **10/02–09/03/2026** UFD no tiene lectura real del contador y
+  sus exports horarios vienen con método **Estimado**: son datos auténticos de
+  UFD y la aplicación los trata como estimados, no como reales.
+- Pendiente: los días que UFD vaya publicando con retraso (`2026-12-20` en
   adelante). UFD suele tardar uno o dos días en ofrecerlos.
