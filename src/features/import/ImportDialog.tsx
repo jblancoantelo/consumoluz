@@ -400,7 +400,7 @@ export function ImportDialog() {
         }
       }}
       title="Importar consumos"
-      subtitle="Puedes soltar un ZIP con varios Excel o seleccionar ficheros .xlsx sueltos"
+      subtitle="Puedes soltar un ZIP con varios Excel (en subcarpetas o ZIP anidados) o seleccionar ficheros .xlsx sueltos"
       width="max-w-4xl"
       dismissible={false}
       footer={
@@ -463,7 +463,7 @@ export function ImportDialog() {
               Arrastra aquí un ZIP o varios .xlsx
             </p>
             <p className="mt-1 text-xs text-muted">
-              Detección automática de día, semana y mes por el contenido del fichero
+              Dentro del ZIP se buscan los Excel en todas las carpetas, también en ZIP anidados
             </p>
           </div>
           <input
@@ -636,7 +636,7 @@ export function ImportDialog() {
                 Entra en el <span className="text-text">área privada de UFD</span> con tu usuario, ve a{' '}
                 <span className="text-text">Mis suministros → Mi consumo</span> y exporta el consumo en
                 Excel (<span className="text-text">.xlsx</span>). Puedes subir los .xlsx sueltos o un .zip
-                que los contenga; no se admite el CSV-CNMC.
+                que los contenga (aunque estén en subcarpetas o en ZIP anidados); no se admite el CSV-CNMC.
               </p>
               <p className="mt-2 font-medium text-text">Ficheros soportados</p>
               <ul className="mt-1 space-y-0.5">

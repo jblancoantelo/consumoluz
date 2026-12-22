@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de **Consumo Luz**. Hay una entrada por cada commit integrado en `main`, ordenadas de la más reciente a la más antigua.
 
+## [2026-12-22] — importación de ZIP
+
+### Cambiado
+- La importación de `.zip` busca los Excel recursivamente dentro de todas las carpetas y también dentro de ZIP anidados, ignorando basura de macOS (`.DS_Store`, `__MACOSX`), temporales (`~$…`) y ocultos.
+- Versión **0.4.20**.
+
 ## [2026-12-22]
 
 ### Cambiado

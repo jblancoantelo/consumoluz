@@ -12,7 +12,7 @@ Consulta el [CHANGELOG.md](CHANGELOG.md) para ver la evolución del proyecto.
 
 ## Funcionalidad
 
-- **Importación** de `.xlsx` sueltos o de un `.zip` con varios ficheros.
+- **Importación** de `.xlsx` sueltos o de un `.zip` con varios ficheros, buscándolos recursivamente en todas sus carpetas y ZIP anidados.
   - Detección por contenido de día, semana, mes o rango horario.
   - El nombre del fichero se usa solo como comprobación secundaria: si no coincide, se avisa pero no se bloquea.
   - Soporta coma decimal, `"Sin dato"`, días/semanas/meses parciales y varios CUPS.
