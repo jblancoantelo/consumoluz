@@ -2,6 +2,12 @@
 
 Todos los cambios relevantes de **Consumo Luz**. Hay una entrada por cada commit integrado en `main`, ordenadas de la más reciente a la más antigua.
 
+## [2026-12-22]
+
+### Cambiado
+- Los exports de UFD se organizan en subcarpetas `AAAA/MM` dentro de `exports/luz/` para facilitar su revisión; `scripts/verify-exports.ts` recorre ahora subcarpetas y `docs/exportacion-ufd.md` recoge la nueva estructura.
+- Versión **0.4.19**.
+
 ## [2026-12-21]
 
 ### Cambiado

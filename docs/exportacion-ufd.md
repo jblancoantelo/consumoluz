@@ -37,7 +37,7 @@ sin generar ni reconstruir ningún fichero a mano.
 
 ## 2. Nomenclatura y organización de los ficheros
 
-Los ficheros se guardan en `E:\Temp\VS\exports\luz\` con este nombre:
+Los ficheros se guardan en `E:\Temp\VS\exports\luz\<año>\<mes>\` con este nombre:
 
 | Tipo | Patrón | Ejemplo |
 | --- | --- | --- |
@@ -47,6 +47,9 @@ Los ficheros se guardan en `E:\Temp\VS\exports\luz\` con este nombre:
 
 Criterios:
 
+- La subcarpeta de año y mes sale del propio nombre: los días van al mes de su
+  fecha; las semanas, al mes del jueves por el que se nombran; los mensuales, a
+  su mes.
 - **Semanas de lunes a domingo**, nombradas por el **mes del jueves** de esa
   semana y su orden dentro de ese mes. Así, `2026-07 sem 1` es 29/06–05/07 y
   `2026-10 sem 5` es 26/10–01/11 (coincide con los ficheros de referencia).
@@ -103,7 +106,7 @@ de la aplicación):
 
 ## 4. Verificación de lo descargado
 
-1. **Estado por tipo**: contar ficheros por nombre
+1. **Estado por tipo**: contar ficheros recorriendo `AAAA/MM/` por nombre
    (mes: `YYYY-MM.xlsx`, semana: `YYYY-MM sem N.xlsx`, día: `YYYY-MM-DD.xlsx`).
 2. **Fechas internas**: abrir cada `.xlsx`, leer la columna `Fecha` y comprobar
    que coincide con la del nombre. Para semanas, que empiecen en lunes y sean

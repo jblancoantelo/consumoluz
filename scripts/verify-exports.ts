@@ -25,14 +25,23 @@ const settings: AppSettings = {
   decimals: 2,
 }
 
-const files = fs
-  .readdirSync(folder)
-  .filter((name) => name.toLowerCase().endsWith('.xlsx'))
-  .sort()
+function listXlsx(dir: string): string[] {
+  const out: string[] = []
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) out.push(...listXlsx(full))
+    else if (entry.name.toLowerCase().endsWith('.xlsx')) out.push(full)
+  }
+  return out
+}
+
+const files = listXlsx(folder).sort()
 
 const parsedFiles: ParsedFile[] = []
-for (const name of files) {
-  const sheets = await readXlsxFile(path.join(folder, name))
+for (const file of files) {
+  const name = path.basename(file)
+  const rel = path.relative(folder, file).replace(/\\/g, '/')
+  const sheets = await readXlsxFile(file)
   const sheet =
     sheets.find((candidate) =>
       candidate.data.some((row) => row.some((cell) => normalizeHeader(cell).includes('fecha'))),
@@ -41,10 +50,10 @@ for (const name of files) {
     const parsed = parseSheetRows(sheet.data, name)
     parsedFiles.push(parsed)
     console.log(
-      `${name.padEnd(22)} ${parsed.kind.padEnd(6)} ${parsed.periodLabel.padEnd(30)} filas=${String(parsed.rowCount).padEnd(3)} ${parsed.complete ? 'completo' : 'parcial '} ${parsed.warnings.length ? '⚠ ' + parsed.warnings.join(' | ') : ''}`,
+      `${rel.padEnd(32)} ${parsed.kind.padEnd(6)} ${parsed.periodLabel.padEnd(30)} filas=${String(parsed.rowCount).padEnd(3)} ${parsed.complete ? 'completo' : 'parcial '} ${parsed.warnings.length ? '⚠ ' + parsed.warnings.join(' | ') : ''}`,
     )
   } catch (error) {
-    console.log(`${name.padEnd(22)} ERROR ${error instanceof Error ? error.message : error}`)
+    console.log(`${rel.padEnd(32)} ERROR ${error instanceof Error ? error.message : error}`)
   }
 }
 
