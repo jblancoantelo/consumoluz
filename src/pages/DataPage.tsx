@@ -16,9 +16,15 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react'
-import { Badge, Button, Card, CardHeader, EmptyState, Modal, StatCard, cn } from '../components/ui'
+import { Badge, Button, Card, CardHeader, EmptyState, Modal, Select, StatCard, cn } from '../components/ui'
 import { useData } from '../hooks/useData'
 import { clearAllData, deleteImport, mergeData, replaceAllData } from '../db/db'
+import {
+  EMPTY_IMPORT_LIST_FILTER,
+  filterImports,
+  importFilterOptions,
+  type ImportListFilter,
+} from '../features/import/importListFilters'
 import { buildBackup, downloadCsv, downloadJson, readBackupFile } from '../lib/backup'
 import { findGaps, statusLabel } from '../lib/analytics'
 import { formatNumber, longDate } from '../lib/charts'
@@ -32,6 +38,21 @@ const KIND_LABEL: Record<FileKind, string> = {
   week: 'Semana',
   month: 'Mes',
   hourly: 'Rango',
+}
+
+const MONTH_LABEL: Record<string, string> = {
+  '01': 'Enero',
+  '02': 'Febrero',
+  '03': 'Marzo',
+  '04': 'Abril',
+  '05': 'Mayo',
+  '06': 'Junio',
+  '07': 'Julio',
+  '08': 'Agosto',
+  '09': 'Septiembre',
+  '10': 'Octubre',
+  '11': 'Noviembre',
+  '12': 'Diciembre',
 }
 
 function methodLabel(methods: Method[]): string {
@@ -63,6 +84,9 @@ export function DataPage() {
   const [pending, setPending] = useState<JsonBackup | null>(null)
   const [busy, setBusy] = useState(false)
   const [expandedImports, setExpandedImports] = useState<Set<string>>(() => new Set())
+  const [importFilter, setImportFilter] = useState<ImportListFilter>({
+    ...EMPTY_IMPORT_LIST_FILTER,
+  })
 
   const observationsByImport = useMemo(() => {
     const map = new Map<string, number>()
@@ -83,9 +107,18 @@ export function DataPage() {
     [imports],
   )
 
+  const importFilterOptionsMemo = useMemo(() => importFilterOptions(imports), [imports])
+  const filteredImports = useMemo(
+    () => filterImports(imports, importFilter),
+    [imports, importFilter],
+  )
+  const hasImportFilter = Boolean(
+    importFilter.year || importFilter.month || importFilter.errorsOnly,
+  )
+
   const importGroups = useMemo(() => {
     const groups = new Map<string, ImportRecord[]>()
-    for (const record of imports) {
+    for (const record of filteredImports) {
       const key = monthKey(record.dateFrom) || monthKey(record.importedAt)
       const list = groups.get(key)
       if (list) list.push(record)
@@ -105,7 +138,7 @@ export function DataPage() {
         partial: records.filter((record) => !record.complete).length,
         warnings: records.filter((record) => record.warnings.length > 0).length,
       })) satisfies ImportMonthGroup[]
-  }, [imports, observationsByImport])
+  }, [filteredImports, observationsByImport])
 
   const allImportsExpanded =
     importGroups.length > 0 && importGroups.every((group) => expandedImports.has(group.key))
@@ -349,7 +382,11 @@ export function DataPage() {
                   )}
                 </button>
               ) : null}
-              <Badge variant="muted">{imports.length} ficheros</Badge>
+              <Badge variant="muted">
+                {hasImportFilter
+                  ? `${filteredImports.length} de ${imports.length} ficheros`
+                  : `${imports.length} ficheros`}
+              </Badge>
             </div>
           }
         />
@@ -361,67 +398,163 @@ export function DataPage() {
             />
           </div>
         ) : (
-          <div className="scrollbar-thin overflow-auto">
-            <table className="w-full min-w-[980px] border-collapse text-left text-xs">
-              <thead className="bg-panel-2 text-[11px] uppercase tracking-wide text-muted">
-                <tr>
-                  <th className="px-3 py-2 font-medium">Fichero</th>
-                  <th className="px-3 py-2 font-medium">Tipo</th>
-                  <th className="px-3 py-2 font-medium">Periodo</th>
-                  <th className="px-3 py-2 font-medium">Filas</th>
-                  <th className="px-3 py-2 font-medium">Método</th>
-                  <th className="px-3 py-2 font-medium">Estado</th>
-                  <th className="px-3 py-2 font-medium">Importado</th>
-                  <th className="px-3 py-2 font-medium" />
-                </tr>
-              </thead>
-              {importGroups.map((group) => {
-                const open = expandedImports.has(group.key)
-                return (
-                  <tbody key={group.key} className="border-t border-border">
-                    <tr className="bg-panel-2/60 hover:bg-panel-2">
-                      <td colSpan={8} className="px-2 py-1.5">
-                        <button
-                          type="button"
-                          onClick={() => toggleImportGroup(group.key)}
-                          aria-expanded={open}
-                          className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-1 py-1 text-left transition hover:bg-panel-3/60"
-                        >
-                          <ChevronRight
-                            className={cn(
-                              'h-4 w-4 shrink-0 text-muted transition-transform',
-                              open ? 'rotate-90' : '',
-                            )}
-                          />
-                          <span className="text-xs font-semibold capitalize text-text">
-                            {group.label}
-                          </span>
-                          <span className="text-[11px] text-muted">
-                            {plural(group.records.length, 'fichero', 'ficheros')}
-                          </span>
-                          <span className="num text-[11px] text-muted">
-                            {formatNumber(group.rows, 0)} filas ·{' '}
-                            {formatNumber(group.observations, 0)} observaciones
-                          </span>
-                          {group.partial > 0 ? (
-                            <span className="text-[11px] text-warning">
-                              {plural(group.partial, 'parcial', 'parciales')}
-                            </span>
-                          ) : null}
-                          {group.warnings > 0 ? (
-                            <span className="text-[11px] text-warning">
-                              {plural(group.warnings, 'fichero con avisos', 'ficheros con avisos')}
-                            </span>
-                          ) : null}
-                        </button>
-                      </td>
+          <>
+            <div className="border-b border-border px-4 py-3">
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="block space-y-1">
+                  <span className="block text-[10px] font-medium uppercase tracking-wide text-muted">
+                    Año
+                  </span>
+                  <Select
+                    value={importFilter.year}
+                    onChange={(event) =>
+                      setImportFilter((current) => ({ ...current, year: event.target.value }))
+                    }
+                    className="h-8 w-28 text-xs"
+                    aria-label="Filtrar importaciones por año"
+                  >
+                    <option value="">Todos</option>
+                    {importFilterOptionsMemo.years.map((year) => (
+                      <option key={year} value={year}>
+                        {year}
+                      </option>
+                    ))}
+                  </Select>
+                </label>
+                <label className="block space-y-1">
+                  <span className="block text-[10px] font-medium uppercase tracking-wide text-muted">
+                    Mes
+                  </span>
+                  <Select
+                    value={importFilter.month}
+                    onChange={(event) =>
+                      setImportFilter((current) => ({ ...current, month: event.target.value }))
+                    }
+                    className="h-8 w-36 text-xs"
+                    aria-label="Filtrar importaciones por mes"
+                  >
+                    <option value="">Todos</option>
+                    {importFilterOptionsMemo.months.map((month) => (
+                      <option key={month} value={month}>
+                        {MONTH_LABEL[month] ?? month}
+                      </option>
+                    ))}
+                  </Select>
+                </label>
+                <label className="block space-y-1">
+                  <span className="block text-[10px] font-medium uppercase tracking-wide text-muted">
+                    Datos
+                  </span>
+                  <Select
+                    value={importFilter.errorsOnly ? 'errors' : 'all'}
+                    onChange={(event) =>
+                      setImportFilter((current) => ({
+                        ...current,
+                        errorsOnly: event.target.value === 'errors',
+                      }))
+                    }
+                    className="h-8 w-40 text-xs"
+                    aria-label="Filtrar importaciones con errores"
+                  >
+                    <option value="all">Todos</option>
+                    <option value="errors">Con errores</option>
+                  </Select>
+                </label>
+                {hasImportFilter ? (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setImportFilter({ ...EMPTY_IMPORT_LIST_FILTER })}
+                  >
+                    Limpiar filtros
+                  </Button>
+                ) : null}
+              </div>
+              <p className="mt-2 text-[10px] leading-4 text-muted">
+                Los filtros solo afectan a la lista de importaciones; los KPIs de arriba muestran
+                siempre todos los datos.
+              </p>
+            </div>
+            {filteredImports.length === 0 ? (
+              <div className="p-4">
+                <EmptyState
+                  title="Sin resultados"
+                  description="Ninguna importación coincide con los filtros seleccionados."
+                  action={
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => setImportFilter({ ...EMPTY_IMPORT_LIST_FILTER })}
+                    >
+                      Limpiar filtros
+                    </Button>
+                  }
+                />
+              </div>
+            ) : (
+              <div className="scrollbar-thin overflow-auto">
+                <table className="w-full min-w-[980px] border-collapse text-left text-xs">
+                  <thead className="bg-panel-2 text-[11px] uppercase tracking-wide text-muted">
+                    <tr>
+                      <th className="px-3 py-2 font-medium">Fichero</th>
+                      <th className="px-3 py-2 font-medium">Tipo</th>
+                      <th className="px-3 py-2 font-medium">Periodo</th>
+                      <th className="px-3 py-2 font-medium">Filas</th>
+                      <th className="px-3 py-2 font-medium">Método</th>
+                      <th className="px-3 py-2 font-medium">Estado</th>
+                      <th className="px-3 py-2 font-medium">Importado</th>
+                      <th className="px-3 py-2 font-medium" />
                     </tr>
-                    {open ? group.records.map(renderImportRow) : null}
-                  </tbody>
-                )
-              })}
-            </table>
-          </div>
+                  </thead>
+                  {importGroups.map((group) => {
+                    const open = expandedImports.has(group.key)
+                    return (
+                      <tbody key={group.key} className="border-t border-border">
+                        <tr className="bg-panel-2/60 hover:bg-panel-2">
+                          <td colSpan={8} className="px-2 py-1.5">
+                            <button
+                              type="button"
+                              onClick={() => toggleImportGroup(group.key)}
+                              aria-expanded={open}
+                              className="flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-lg px-1 py-1 text-left transition hover:bg-panel-3/60"
+                            >
+                              <ChevronRight
+                                className={cn(
+                                  'h-4 w-4 shrink-0 text-muted transition-transform',
+                                  open ? 'rotate-90' : '',
+                                )}
+                              />
+                              <span className="text-xs font-semibold capitalize text-text">
+                                {group.label}
+                              </span>
+                              <span className="text-[11px] text-muted">
+                                {plural(group.records.length, 'fichero', 'ficheros')}
+                              </span>
+                              <span className="num text-[11px] text-muted">
+                                {formatNumber(group.rows, 0)} filas ·{' '}
+                                {formatNumber(group.observations, 0)} observaciones
+                              </span>
+                              {group.partial > 0 ? (
+                                <span className="text-[11px] text-warning">
+                                  {plural(group.partial, 'parcial', 'parciales')}
+                                </span>
+                              ) : null}
+                              {group.warnings > 0 ? (
+                                <span className="text-[11px] text-warning">
+                                  {plural(group.warnings, 'fichero con avisos', 'ficheros con avisos')}
+                                </span>
+                              ) : null}
+                            </button>
+                          </td>
+                        </tr>
+                        {open ? group.records.map(renderImportRow) : null}
+                      </tbody>
+                    )
+                  })}
+                </table>
+              </div>
+            )}
+          </>
         )}
       </Card>
 

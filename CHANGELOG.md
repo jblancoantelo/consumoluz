@@ -2,6 +2,15 @@
 
 Todos los cambios relevantes de **Consumo Luz**. Hay una entrada por cada commit integrado en `main`, ordenadas de la más reciente a la más antigua.
 
+## [2026-12-23] — Filtros por año, mes y errores en las importaciones de Datos
+
+### Añadido
+- Filtros por **año**, **mes** y **datos con errores** en la tabla de importaciones de la vista **Datos**, con botón para limpiar filtros y estado vacío cuando no hay coincidencias.
+- Leyenda en pequeño dentro del bloque de filtros que aclara que los KPIs superiores no se ven afectados y muestran siempre todos los datos.
+- Funciones puras y tests de los filtros en `src/features/import/importListFilters.ts` y `src/features/import/importListFilters.test.ts`.
+- Verificado con `npm run build` y `npm test` (67 tests en verde).
+- Versión **0.4.21**.
+
 ## [2026-12-22] — importación de ZIP
 
 ### Cambiado

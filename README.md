@@ -32,7 +32,7 @@ Consulta el [CHANGELOG.md](CHANGELOG.md) para ver la evolución del proyecto.
   - Reparto P1/P2/P3, histograma, boxplot mensual y dispersión real vs totalizado.
   - Comparativa por mes/semana y detalle diario agrupado por mes en secciones plegables.
   - Avisos configurables, con silenciado temporal.
-  - Gestión de importaciones, calidad, huecos y copias de seguridad.
+  - Gestión de importaciones con filtros por año, mes y datos con errores, calidad, huecos y copias de seguridad.
   - Configuración de tarifa, tolerancias, tema y series visibles.
 - **Avisos** (solo dentro de la app, sin notificaciones del navegador): tendencias, umbrales, picos, hora punta, día de la semana, fin de semana, comparación de periodos, consumo nocturno, porcentaje estimado, huecos, rachas, desajustes real/totalizado y conflictos de fuentes.
 - **Coste estimado** con precios P1/P2/P3, término fijo diario e impuestos.
