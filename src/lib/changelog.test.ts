@@ -95,9 +95,50 @@ describe('changelog', () => {
     )
     const merged = changesForVersion(entries, '0.1.0')
     expect(merged?.groups).toEqual([
-      { title: 'Corregido', items: ['Fallo.'] },
-      { title: 'Añadido', items: ['Inicio.'] },
+      { title: 'Corregido', items: ['Fallo.'], paragraphs: [], rows: [] },
+      { title: 'Añadido', items: ['Inicio.'], paragraphs: [], rows: [] },
     ])
+    expect(merged?.rows).toEqual([])
+  })
+
+  it('interpreta el formato con tabla de cambios, «Por qué hacía falta» y «Qué se hizo»', () => {
+    const entries = parseChangelog(
+      [
+        '# Changelog',
+        '',
+        '```md',
+        '## [YYYY-MM-DD] — Ejemplo dentro de un bloque de código',
+        '```',
+        '',
+        '## [2026-12-23] — Título descriptivo del cambio',
+        '',
+        '| Cambio | Detalle |',
+        '|--------|---------|',
+        '| `src/x.ts` | Cambio concreto. |',
+        '',
+        '### Por qué hacía falta',
+        '- El problema que lo motivó.',
+        '',
+        '### Qué se hizo',
+        '- La solución aplicada.',
+        '',
+        '- Versión **0.5.0**.',
+      ].join('\n'),
+    )
+    expect(entries).toHaveLength(1)
+    expect(entries[0]).toMatchObject({
+      date: '2026-12-23',
+      note: 'Título descriptivo del cambio',
+      version: '0.5.0',
+      rows: [
+        ['Cambio', 'Detalle'],
+        ['`src/x.ts`', 'Cambio concreto.'],
+      ],
+      groups: [
+        { title: 'Por qué hacía falta', items: ['El problema que lo motivó.'] },
+        { title: 'Qué se hizo', items: ['La solución aplicada.'] },
+      ],
+    })
   })
 
   it('elige la entrada de la versión y, si no existe, la más reciente', () => {

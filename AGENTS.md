@@ -45,7 +45,32 @@ Antes de dar un cambio por terminado, ejecuta siempre `npm run build` y `npm tes
    ```
 3. **TypeScript estricto:** sin errores de tipos (`npm run build`).
 4. **Tests:** una PR con tests rojos no se revisa. Añade o actualiza tests en `*.test.ts` junto al módulo afectado.
-5. **Versión y changelog (no acumulativo):** cada commit que llegue a `main`, sea del tipo que sea (`feat`, `fix`, `docs`, `chore`, `ci`...), tiene **su propia entrada** en `CHANGELOG.md` con su fecha (`YYYY-MM-DD`), sus secciones (`Añadido`/`Cambiado`/`Corregido`) y su propia versión (`- Versión **x.y.z**.`). No se acumulan varios commits en una misma entrada ni se reutiliza la versión de otro commit, y nunca se deja una versión sin su entrada. Ejecuta `npm run bump patch|minor|major` en cada commit (no edites `package.json`/`package-lock.json` a mano): `patch` si no es visible para el usuario, `minor`/`major` si lo es. Actualiza también `README.md` si aplica.
+5. **Versión y changelog (no acumulativo):** cada commit que llegue a `main`, sea del tipo que sea (`feat`, `fix`, `docs`, `chore`, `ci`...), tiene **su propia entrada** en `CHANGELOG.md` (lo más reciente arriba) con su fecha (`YYYY-MM-DD`), un **título descriptivo** y su propia versión (`- Versión **x.y.z**.`). Las entradas nuevas siguen este formato:
+   ```md
+   ## [YYYY-MM-DD] — Título descriptivo del cambio
+
+   | Cambio | Detalle |
+   |--------|---------|
+   | `ruta/fichero` | Qué se cambió y con qué detalle técnico |
+
+   ### Añadido
+   - Lo nuevo que se incorpora (si aplica).
+
+   ### Cambiado
+   - Lo que se modifica o reorganiza (si aplica).
+
+   ### Corregido
+   - Lo que se arregla (si aplica).
+
+   ### Por qué hacía falta
+   - El problema o la necesidad que motivó el cambio.
+
+   ### Qué se hizo
+   - Qué se decidió, cómo se resolvió y qué se debe saber.
+
+   - Versión **x.y.z**.
+   ```
+   El título debe decir de un vistazo **qué** cambia (nada de «cambios varios»); la tabla enumera los ficheros tocados y su cambio concreto; las secciones **Añadido**, **Cambiado** o **Corregido** (solo las que apliquen) resumen el cambio funcional como hasta ahora; y **Por qué hacía falta** (el motivo, qué problema resolvía) y **Qué se hizo** (la decisión y la solución, en lenguaje comprensible) son obligatorias. Cuando aplique, indicar la verificación (`npm run build`, `npm test`, número de tests). No se acumulan varios commits en una misma entrada ni se reutiliza la versión de otro commit, y nunca se deja una versión sin su entrada. Ejecuta `npm run bump patch|minor|major` en cada commit (no edites `package.json`/`package-lock.json` a mano): `patch` si no es visible para el usuario, `minor`/`major` si lo es. Actualiza también `README.md` si aplica.
 6. **Dependencias:** evita añadir librerías nuevas sin justificarlas.
 7. **No rompas la PWA:** si cambias assets o el manifiesto, comprueba que el build genera el Service Worker y que la app funciona offline.
 8. **Sin datos reales en el repo:** `.gitignore` ignora `exports/`, `*.xlsx` y `*.xls`. No subas exports reales ni JSON de copias de seguridad.

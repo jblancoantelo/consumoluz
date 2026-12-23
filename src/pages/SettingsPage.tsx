@@ -62,19 +62,59 @@ function InlineMarkdown({ text }: { text: string }) {
   )
 }
 
+function ChangelogTable({ rows }: { rows: string[][] }) {
+  if (rows.length === 0) return null
+  const [head, ...body] = rows
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left text-[11px] leading-5 text-text">
+        <thead>
+          <tr className="text-[10px] uppercase tracking-wide text-muted">
+            {head.map((cell, index) => (
+              <th key={index} className="border-b border-border py-1 pr-3 font-semibold">
+                <InlineMarkdown text={cell} />
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {body.map((row, rowIndex) => (
+            <tr key={rowIndex} className="align-top">
+              {row.map((cell, cellIndex) => (
+                <td key={cellIndex} className="border-b border-border/60 py-1 pr-3">
+                  <InlineMarkdown text={cell} />
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
 function ChangelogGroups({ entry }: { entry: ChangelogEntry }) {
   return (
     <div className="space-y-3">
+      <ChangelogTable rows={entry.rows} />
       {entry.groups.map((group) => (
         <div key={group.title}>
           <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">{group.title}</p>
-          <ul className="mt-1 list-disc space-y-1 pl-4 text-[11px] leading-5 text-text">
-            {group.items.map((item, index) => (
-              <li key={index}>
-                <InlineMarkdown text={item} />
-              </li>
-            ))}
-          </ul>
+          {group.paragraphs.map((paragraph, index) => (
+            <p key={index} className="mt-1 text-[11px] leading-5 text-text">
+              <InlineMarkdown text={paragraph} />
+            </p>
+          ))}
+          <ChangelogTable rows={group.rows} />
+          {group.items.length > 0 ? (
+            <ul className="mt-1 list-disc space-y-1 pl-4 text-[11px] leading-5 text-text">
+              {group.items.map((item, index) => (
+                <li key={index}>
+                  <InlineMarkdown text={item} />
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       ))}
     </div>

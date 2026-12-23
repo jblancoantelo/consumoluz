@@ -61,9 +61,13 @@ guardan en IndexedDB.
   No se añade backend, analítica ni telemetría.
 - **PWA:** si cambias assets o el manifiesto, comprueba que el build sigue
   generando el Service Worker y que la app funciona offline.
-- **Versión:** si el cambio es visible para el usuario, sube la versión con
-  `npm run bump patch|minor|major` y anótalo en `CHANGELOG.md`. No edites
-  `package.json` y `package-lock.json` a mano por separado.
+- **Versión y changelog:** cada commit a `main` lleva su propia entrada en
+  `CHANGELOG.md` (no acumulativa), con título descriptivo, tabla de ficheros y
+  cambios, las secciones `Añadido`/`Cambiado`/`Corregido` (las que apliquen) y
+  las de **Por qué hacía falta** y **Qué se hizo**. Sube la
+  versión con `npm run bump patch|minor|major`; no edites `package.json` y
+  `package-lock.json` a mano por separado. El formato está en `AGENTS.md`
+  (regla 5) y en la cabecera de `CHANGELOG.md`.
 - **Dependencias:** evita añadir librerías nuevas sin justificarlo; la app ya
   carga ECharts, Dexie y las herramientas de Excel/ZIP.
 
