@@ -2,6 +2,62 @@
 
 Todos los cambios relevantes de **Consumo Luz**. Hay una entrada por cada commit integrado en `main`, ordenadas de la más reciente a la más antigua.
 
+Cada entrada nueva tiene un **título descriptivo** y sigue este formato:
+
+```md
+## [YYYY-MM-DD] — Título descriptivo del cambio
+
+| Cambio | Detalle |
+|--------|---------|
+| `ruta/fichero` | Qué se cambió y con qué detalle técnico |
+
+### Añadido
+- Lo nuevo que se incorpora (si aplica).
+
+### Cambiado
+- Lo que se modifica o reorganiza (si aplica).
+
+### Corregido
+- Lo que se arregla (si aplica).
+
+### Por qué hacía falta
+- El problema o la necesidad que motivó el cambio.
+
+### Qué se hizo
+- Qué se decidió, cómo se resolvió y qué se debe saber.
+
+- Versión **x.y.z**.
+```
+
+Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. Las entradas antiguas conservan su formato.
+
+## [2026-12-23] — Formato de changelog con motivo, tabla de cambios y parser ampliado
+
+| Cambio | Detalle |
+|--------|---------|
+| `AGENTS.md` | La regla 5 documenta el formato de entrada nueva: título descriptivo, tabla de **Cambio** y **Detalle**, secciones `Añadido`/`Cambiado`/`Corregido` (las que apliquen), secciones obligatorias **Por qué hacía falta** y **Qué se hizo**, versión y verificación |
+| `CONTRIBUTING.md` | La regla de versión y changelog remite a ese formato y a la cabecera de `CHANGELOG.md` |
+| `CHANGELOG.md` | Cabecera con el formato para entradas nuevas; las antiguas conservan `Añadido`/`Cambiado`/`Corregido` |
+| `src/lib/changelog.ts` | `parseChangelog()` admite tablas Markdown (filas de dos columnas) antes de la primera sección y dentro de cada `###`, párrafos por sección e ignora bloques de código; `changesForVersion()` combina también filas y párrafos al fusionar fechas de una misma versión |
+| `src/pages/SettingsPage.tsx` | El historial de **Configuración** renderiza las tablas, los párrafos y las listas de cada sección con el Markdown inline de siempre |
+| `src/lib/changelog.test.ts` | Test del formato nuevo (tabla + motivo + solución + bloque de código ignorado) y expectativas actualizadas al combinar versiones |
+| `package.json`, `package-lock.json` | Versión 0.4.21 → 0.4.22 |
+
+### Cambiado
+- Las entradas de `CHANGELOG.md` pasan a llevar título descriptivo, tabla de ficheros y cambios y secciones **Por qué hacía falta** y **Qué se hizo**, manteniendo las secciones `Añadido`/`Cambiado`/`Corregido` de siempre.
+- El historial de **Configuración** representa también las tablas y los párrafos del nuevo formato.
+
+### Por qué hacía falta
+- Las entradas antiguas solo indicaban qué se cambió, sin explicar por qué hacía falta ni qué decisión se tomó, así que al revisar el historial faltaba contexto del motivo del cambio.
+- El formato de referencia separa la visión técnica (tabla de ficheros) de la funcional (por qué y qué se hizo).
+
+### Qué se hizo
+- Se documenta el nuevo formato en `AGENTS.md`, `CONTRIBUTING.md` y la cabecera de `CHANGELOG.md`.
+- El parser del changelog admite tablas y párrafos para que la vista de Configuración muestre también esas secciones, y se añade un test de regresión.
+- Verificado con `npm run build` y `npm test` (68 tests en verde).
+
+- Versión **0.4.22**.
+
 ## [2026-12-23] — Filtros por año, mes y errores en las importaciones de Datos
 
 ### Añadido
