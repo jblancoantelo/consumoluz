@@ -96,7 +96,6 @@ function ChangelogTable({ rows }: { rows: string[][] }) {
 function ChangelogGroups({ entry }: { entry: ChangelogEntry }) {
   return (
     <div className="space-y-3">
-      <ChangelogTable rows={entry.rows} />
       {entry.groups.map((group) => (
         <div key={group.title}>
           <p className="text-[10px] font-semibold uppercase tracking-wide text-muted">{group.title}</p>

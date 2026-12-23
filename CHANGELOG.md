@@ -31,6 +31,26 @@ Cada entrada nueva tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. Las entradas antiguas conservan su formato.
 
+## [2026-12-23] — Oculta la tabla de Cambio y Detalle en el historial de Configuración
+
+| Cambio | Detalle |
+|--------|---------|
+| `src/pages/SettingsPage.tsx` | `ChangelogGroups` deja de renderizar la tabla de nivel de entrada (`entry.rows`, cabecera **Cambio**/**Detalle**) tanto en el desplegable del último cambio como en la modal de historial; se conservan las secciones con sus listas, párrafos y tablas internas |
+| `package.json`, `package-lock.json` | Versión 0.4.22 → 0.4.23 |
+
+### Cambiado
+- El historial de cambios de **Configuración** ya no muestra la tabla técnica de ficheros y detalles de cada entrada; solo las secciones funcionales.
+
+### Por qué hacía falta
+- La tabla de **Cambio**/**Detalle** repetía rutas y detalles técnicos poco útiles para quien consulta la versión o el historial desde la app.
+
+### Qué se hizo
+- Se elimina el renderizado de `entry.rows` en `ChangelogGroups`, lo que afecta a la vez al bloque «Cambios de la versión» y a la modal del historial.
+- El parser mantiene la lectura de tablas para no romper el formato del `CHANGELOG.md` ni su compatibilidad.
+- Verificado con `npm run build` y `npm test`.
+
+- Versión **0.4.23**.
+
 ## [2026-12-23] — Formato de changelog con motivo, tabla de cambios y parser ampliado
 
 | Cambio | Detalle |
