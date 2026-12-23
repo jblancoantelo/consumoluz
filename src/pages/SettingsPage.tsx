@@ -377,37 +377,6 @@ export function SettingsPage() {
         </Card>
       </div>
 
-      <Card className="border-success/25 bg-success/5">
-        <CardHeader
-          title="Privacidad y datos"
-          subtitle="Todo se queda en tu navegador"
-          actions={<ShieldCheck className="h-4 w-4 text-success" />}
-        />
-        <div className="space-y-2 p-4 text-[11px] leading-5 text-muted">
-          <p>
-            Los Excel se leen en local, sin subirlos a ningún servidor. Las observaciones se guardan
-            en IndexedDB y los ajustes en localStorage. El JSON de copia de seguridad incluye datos
-            personales de consumo: guárdalo en un sitio seguro y no lo subas a repositorios.
-          </p>
-          <p>
-            Si borras los datos del navegador, perderás las importaciones. Exporta un JSON antes de
-            limpiar el almacenamiento o cambiar de equipo.
-          </p>
-          <p>
-            El código es abierto y se puede auditar:{' '}
-            <a
-              href="https://github.com/jblancoantelo/consumoluz"
-              target="_blank"
-              rel="noreferrer"
-              className="text-accent underline underline-offset-2 hover:brightness-110"
-            >
-              github.com/jblancoantelo/consumoluz
-            </a>{' '}
-            (AGPL-3.0-only).
-          </p>
-        </div>
-      </Card>
-
       <Card>
         <CardHeader
           title="Versión y actualizaciones"
@@ -476,6 +445,37 @@ export function SettingsPage() {
               Este navegador no tiene el service worker activo (en desarrollo no se registra).
             </p>
           )}
+        </div>
+      </Card>
+
+      <Card className="border-success/25 bg-success/5">
+        <CardHeader
+          title="Privacidad y datos"
+          subtitle="Todo se queda en tu navegador"
+          actions={<ShieldCheck className="h-4 w-4 text-success" />}
+        />
+        <div className="space-y-2 p-4 text-[11px] leading-5 text-muted">
+          <p>
+            Los Excel se leen en local, sin subirlos a ningún servidor. Las observaciones se guardan
+            en IndexedDB y los ajustes en localStorage. El JSON de copia de seguridad incluye datos
+            personales de consumo: guárdalo en un sitio seguro y no lo subas a repositorios.
+          </p>
+          <p>
+            Si borras los datos del navegador, perderás las importaciones. Exporta un JSON antes de
+            limpiar el almacenamiento o cambiar de equipo.
+          </p>
+          <p>
+            El código es abierto y se puede auditar:{' '}
+            <a
+              href="https://github.com/jblancoantelo/consumoluz"
+              target="_blank"
+              rel="noreferrer"
+              className="text-accent underline underline-offset-2 hover:brightness-110"
+            >
+              github.com/jblancoantelo/consumoluz
+            </a>{' '}
+            (AGPL-3.0-only).
+          </p>
         </div>
       </Card>
 

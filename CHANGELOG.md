@@ -31,6 +31,25 @@ Cada entrada nueva tiene un **título descriptivo** y sigue este formato:
 
 Las secciones `Añadido`/`Cambiado`/`Corregido` son las de siempre (solo las que apliquen) y se mantienen junto a la tabla y a `Por qué hacía falta` y `Qué se hizo`. Las entradas antiguas conservan su formato.
 
+## [2026-12-23] — Reordena Configuración: versiones antes que privacidad
+
+| Cambio | Detalle |
+|--------|---------|
+| `src/pages/SettingsPage.tsx` | El bloque «Versión y actualizaciones» se coloca antes del bloque «Privacidad y datos»; solo cambia el orden de renderizado de ambas tarjetas |
+| `package.json`, `package-lock.json` | Versión 0.4.23 → 0.5.0 |
+
+### Cambiado
+- En **Configuración**, la tarjeta de versión y actualizaciones aparece justo debajo de «Series visibles», y la de privacidad y datos queda al final, antes del botón de restablecer ajustes.
+
+### Por qué hacía falta
+- La información de versión y actualizaciones es de uso más frecuente que el bloque informativo de privacidad, que ocupaba una posición más visible.
+
+### Qué se hizo
+- Se intercambian las dos tarjetas en `SettingsPage.tsx` sin modificar su contenido ni su comportamiento.
+- Verificado con `npm run build` y `npm test` (68 tests en verde).
+
+- Versión **0.5.0**.
+
 ## [2026-12-23] — Oculta la tabla de Cambio y Detalle en el historial de Configuración
 
 | Cambio | Detalle |
